@@ -5,6 +5,7 @@ Usage: set-obs-websocket.py OBS_CONFIG_DIR   (e.g. ~/.var/app/com.obsproject.Stu
 The password is taken from $OBS_WEBSOCKET_PASSWORD; if that is empty the existing password is kept, and if
 there is none a random one is made and printed. Run again at any time.
 """
+
 import json
 import os
 import pathlib
@@ -14,7 +15,9 @@ import sys
 path = pathlib.Path(sys.argv[1]) / "plugin_config" / "obs-websocket" / "config.json"
 cfg = json.loads(path.read_text()) if path.exists() else {}
 
-password = os.environ.get("OBS_WEBSOCKET_PASSWORD", "") or cfg.get("server_password", "")
+password = os.environ.get("OBS_WEBSOCKET_PASSWORD", "") or cfg.get(
+    "server_password", ""
+)
 generated = not password
 if generated:
     password = secrets.token_urlsafe(12)
