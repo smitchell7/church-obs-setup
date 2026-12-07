@@ -303,10 +303,11 @@ apart from a thin slice at each frequency:
 | HumNotch | 60, 120, 180 and 240 Hz mains hum (Q 30) |
 | SquealNotch | a steady, drifting whine near 10 kHz (Q 4, about 2.5 kHz wide) |
 | Notch6381, Notch13623 | two steady tones at 6381 and 13623 Hz (Q 12), built from `tone_notch_vst.c` |
+| Notch8016 | the pulsing whine at 8016 Hz (Q 12, about 670 Hz wide), where the SquealNotch whine has drifted to ([#33](https://github.com/smitchell7/church-obs-setup/issues/33)) |
 
 The tones were measured on the Independence Building microphone (Sound Blaster); check yours with a quiet-room
-recording before keeping a notch. Every collection except the Control one has all four filters on "USB Audio",
-and starts "USB Audio" at -8 dB.
+recording before keeping a notch. Every collection except the Control one has all five notches on "USB Audio",
+followed by the QuietExpander below, and starts "USB Audio" at -8 dB.
 
 - **Don't pick the plug-in from OBS's Filters dialog.** In the OBS Flatpak its plug-in list is empty and OBS saves a
   blank plug-in path. The collections store the path directly (`@HOME@/.vst/NAME.so`, which the Windows scripts
@@ -315,6 +316,32 @@ and starts "USB Audio" at -8 dB.
 - **Don't use these together with the PipeWire filter below.**
 - A notch only hides the hum; a ground loop is still best fixed at the source (try a USB isolator, or a
   ground-lift/isolation transformer on the audio line, and unplug the ethernet briefly to test).
+
+### QuietExpander (off by default)
+
+The 8016 Hz whine comes with a noise floor that rises and falls about 2.2 times a second. It is electrical noise
+from the OBS computer getting into the USB-powered Sound Blaster (see issue #33). A notch can't remove it, because
+it covers the whole range. The QuietExpander is OBS's built-in Expander, set up to push that noise down in quiet
+moments (before the start, between pieces, at the end) without touching the music:
+
+- Ratio 2:1, threshold -46 dB, attack 10 ms, release 750 ms.
+- The threshold is set for the filter, not the fader. OBS runs filters before the -8 dB volume, so the quiet room
+  is about -60 to -52 dB at the filter and the music about -27 to -17 dB.
+- **It starts turned off.** Turn it on with its eye icon only after listening on headphones to the quietest piece
+  at a rehearsal. If soft endings sound chopped or the noise "breathes", lower the threshold or turn it off again.
+
+The real fix is in the hardware: run the computer on battery, try another USB port, or put a USB isolator (with an
+isolated 5 V output) between the computer and the Sound Blaster. Those remove the whine and the pulse together.
+
+### Tests
+
+`tests/test_notch_filters.py` checks that `build.sh` and `build-windows.ps1` build the same notches, that every
+filter in the collections has a plug-in (and a Windows DLL), and that the notch design removes its tone and leaves
+music alone. With `gcc` (Ubuntu) it also builds the real plug-in and runs audio through it. From the repo root:
+
+```
+python3 -m unittest discover tests
+```
 
 ### PipeWire hum filter (optional, off by default, Ubuntu only)
 

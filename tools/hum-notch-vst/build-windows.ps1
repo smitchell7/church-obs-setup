@@ -3,7 +3,7 @@
   Builds the Hum, Squeal and tone-notch VST 2.x plugins as Windows DLLs (the Windows twin of build.sh).
 
 .DESCRIPTION
-  Writes HumNotch.dll, SquealNotch.dll, Notch6381.dll and Notch13623.dll to tools\hum-notch-vst\windows\. Those
+  Writes HumNotch.dll, SquealNotch.dll, Notch6381.dll, Notch13623.dll and Notch8016.dll to tools\hum-notch-vst\windows\. Those
   built copies are committed, so the church computers need no compiler: setup-obs-windows.ps1 copies them to
   C:\Program Files\VSTPlugins\ (a folder OBS's VST 2.x filter lists) and points the "USB Audio" filters at them.
 
@@ -46,3 +46,5 @@ Build 'SquealNotch' 'tone_notch_vst.c' @('NOTCH_HZ=10000.0', 'NOTCH_Q=4.0', 'NOT
 # Fixed notches for two steady tones measured on the Independence Building microphone (Q 12).
 Build 'Notch6381' 'tone_notch_vst.c' @('NOTCH_HZ=6381.0', 'NOTCH_Q=12.0', 'NOTCH_NAME="Notch 6381 Hz"', 'NOTCH_ID=0x4e363338')
 Build 'Notch13623' 'tone_notch_vst.c' @('NOTCH_HZ=13623.0', 'NOTCH_Q=12.0', 'NOTCH_NAME="Notch 13623 Hz"', 'NOTCH_ID=0x4e313336')
+# The whine that SquealNotch used to catch has drifted down to about 8016 Hz (measured December 2026, issue #33).
+Build 'Notch8016' 'tone_notch_vst.c' @('NOTCH_HZ=8016.0', 'NOTCH_Q=12.0', 'NOTCH_NAME="Notch 8016 Hz"', 'NOTCH_ID=0x4e383031')
