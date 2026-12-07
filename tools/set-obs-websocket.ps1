@@ -10,6 +10,8 @@
 .PARAMETER ObsDir   OBS's config folder. Default: %APPDATA%\obs-studio.
 .PARAMETER Password The WebSocket password. Letters, digits and hyphens only.
 #>
+# OBS stores this password in plain text in its own config, so a SecureString would add nothing.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', 'Password')]
 param(
     [string]$ObsDir = (Join-Path $env:APPDATA 'obs-studio'),
     [string]$Password = $env:OBS_WEBSOCKET_PASSWORD
