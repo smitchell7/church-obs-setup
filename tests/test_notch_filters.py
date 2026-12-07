@@ -185,13 +185,21 @@ def find_compiler():
     return None
 
 
-@unittest.skipUnless(find_compiler(), "no C compiler (gcc, clang or cc) on the PATH")
-@unittest.skipIf(sys.platform == "win32", "the ctypes harness loads a Linux/macOS shared library")
+WINDOWS_DLL = VST / "windows" / "Notch8016.dll"
+
+
+@unittest.skipUnless(WINDOWS_DLL.exists() if sys.platform == "win32" else find_compiler(),
+                     "Windows: no Notch8016.dll; elsewhere: no C compiler (gcc, clang or cc) on the PATH")
 class RealPlugin(unittest.TestCase):
-    """Builds Notch8016 from tone_notch_vst.c with build.sh's settings and runs audio through it."""
+    """Runs audio through the real Notch8016: on Windows the committed DLL, elsewhere a fresh build of
+    tone_notch_vst.c with build.sh's settings."""
 
     @classmethod
     def setUpClass(cls):
+        cls.tmp = None
+        if sys.platform == "win32":
+            cls.lib = ctypes.CDLL(str(WINDOWS_DLL))
+            return
         b = linux_builds()["Notch8016"]
         cls.tmp = tempfile.TemporaryDirectory()
         so = pathlib.Path(cls.tmp.name) / "Notch8016.so"
@@ -202,7 +210,8 @@ class RealPlugin(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.tmp.cleanup()
+        if cls.tmp:
+            cls.tmp.cleanup()
 
     def run_sine(self, hz, frames=48000):
         Dispatcher = ctypes.CFUNCTYPE(ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
