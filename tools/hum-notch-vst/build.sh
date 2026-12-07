@@ -20,3 +20,7 @@ echo "Installed $HOME/.vst/Notch6381.so"
 gcc -O2 -fPIC -shared -fvisibility=hidden -Wall -Wextra -DNOTCH_HZ=13623.0 -DNOTCH_Q=12.0 -DNOTCH_NAME='"Notch 13623 Hz"' -DNOTCH_ID=0x4e313336 \
   -o "$HOME/.vst/Notch13623.so" "$HERE/tone_notch_vst.c" -lm
 echo "Installed $HOME/.vst/Notch13623.so"
+# The whine that SquealNotch used to catch has drifted down to about 8016 Hz (measured December 2026, issue #33).
+gcc -O2 -fPIC -shared -fvisibility=hidden -Wall -Wextra -DNOTCH_HZ=8016.0 -DNOTCH_Q=12.0 -DNOTCH_NAME='"Notch 8016 Hz"' -DNOTCH_ID=0x4e383031 \
+  -o "$HOME/.vst/Notch8016.so" "$HERE/tone_notch_vst.c" -lm
+echo "Installed $HOME/.vst/Notch8016.so"

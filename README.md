@@ -25,7 +25,7 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
   camera picture-in-picture (not in Single Camera), shown with Downstream Keyer; in Independence, a Blackmagic scene
   for the ATEM Mini's other inputs.
 - **Zoom:** OBS's audio goes to a virtual microphone and its picture to OBS's Virtual Camera.
-- **Clean microphone:** four notch filters (mains hum, a high whine and two steady tones) on the USB microphone.
+- **Clean microphone:** five notch filters (mains hum, a high whine and three steady tones) on the USB microphone, plus a quiet-moment expander that starts turned off.
 - **Ready to use:** a set window layout with the PTZ Controls dock, a multiview per collection, and
   1920x1080 video at 30 fps.
 - **Camera Power (Ubuntu):** a dock icon that shows at a glance whether each PTZ camera is on, and opens a small
@@ -109,6 +109,7 @@ What it resets and what it keeps, in detail: [technical reference](docs/technica
 | `tools/camera-power/` | Camera Power, the dock app that turns the PTZ cameras on or puts them in standby (Ubuntu), and the camera addresses (`cameras.json`) |
 | `tools/hum-notch-vst/` | The notch filter plugins: C source, the Linux build script, and prebuilt Windows DLLs |
 | `audio/` | PipeWire files for the Zoom microphone, and the sacrament playlist |
+| `tests/` | Checks for the notch filters (`python3 -m unittest discover tests`) |
 | `autoinstall/` | A template for installing Ubuntu on a new computer, unattended |
 | `vendor/` | The obs-ptz Flatpak bundle |
 | `docs/` | The technical reference and the Windows test guide |

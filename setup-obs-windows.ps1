@@ -407,7 +407,7 @@ if ($InstallCollections) {
     $deviceName = if ($pick) { $pick.Name } else { 'the Windows default input' }
     Write-Host "    Audio input for OBS: $deviceName (change it on the 'USB Audio' source in OBS if this is wrong)"
 
-    # The notch filters on "USB Audio" (HumNotch, SquealNotch, Notch6381, Notch13623) are VST 2.x plugins. The
+    # The notch filters on "USB Audio" (HumNotch, SquealNotch, Notch6381, Notch13623, Notch8016) are VST 2.x plugins. The
     # Windows builds are in the repo (tools\hum-notch-vst\windows, built by build-windows.ps1); they go to
     # C:\Program Files\VSTPlugins, a folder OBS's VST filter lists, and the filters point there.
     $VstDir = Join-Path $env:ProgramFiles 'VSTPlugins'
