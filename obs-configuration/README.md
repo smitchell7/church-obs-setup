@@ -17,7 +17,7 @@ Any of them can be opened later from OBS's **Scene Collection** menu. The Sacram
 - **Preset scenes** are named with the camera preset they recall: Pulpit - P0, Chorister - P1, Rostrum - P2, Full Room - P3, Piano - P4, Speaker Close-up - P5, Piano and Pulpit - P6, Organ - P7, Choir - P8. Picking one moves the camera to that preset. The positions themselves are saved in the camera, not in these files.
 - **Camera** scenes (Stake Meeting only) show the camera without recalling a preset, so it stays where it is and you steer it with the PTZ Controls dock.
 - **Sacrament** plays the sacrament graphic and music, with no microphone. Changing to it switches the Zoom audio from the microphone to the music, and changing back switches it again.
-- **Sound** comes from the "USB Audio" source (the Sound Blaster where there is one) in every scene except Sacrament. It starts at -8 dB with four notch filters (hum, squeal and two tones). The cameras' own audio isn't used.
+- **Sound** comes from the "USB Audio" source (the Sound Blaster where there is one) in every scene except Sacrament. It starts at -8 dB with five notch filters (hum, squeal and three tones) and a QuietExpander filter that starts turned off. The cameras' own audio isn't used.
 
 ## Alkire and Quail Building
 

@@ -386,7 +386,7 @@ if [ "$CONFIG_CHOICE" != none ]; then
   done
   echo "Installed the scene collections: ${CONFIGS[*]}."
 
-  # The notch filters on both collections' "USB Audio" source (HumNotch, SquealNotch, Notch6381, Notch13623):
+  # The notch filters on both collections' "USB Audio" source (HumNotch, SquealNotch, Notch6381, Notch13623, Notch8016):
   # small VST 2.x plugins built into ~/.vst/.
   if command -v gcc >/dev/null 2>&1; then
     as_user bash "$SCRIPT_DIR/tools/hum-notch-vst/build.sh" || echo "WARNING: could not build the HumNotch VST; the filter on 'USB Audio' will not load." >&2

@@ -26,7 +26,7 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
 - **Control laptop:** a second computer shows both cameras from the main OBS (with LIVE and PREVIEW outlines)
   and steers them, over OBS's WebSocket.
 - **Zoom:** OBS's audio goes to a virtual microphone and its picture to OBS's Virtual Camera.
-- **Clean microphone:** four notch filters (mains hum, a high whine and two steady tones) on the USB microphone.
+- **Clean microphone:** five notch filters (mains hum, a high whine and three steady tones) on the USB microphone, plus a quiet-moment expander that starts turned off.
 - **Ready to use:** a set window layout with the PTZ Controls dock, a multiview per collection, and
   1920x1080 video at 30 fps.
 - **Repairable:** the update script puts the scenes, layout and OBS settings back to this repo's predefined settings, without requiring an admin password.
@@ -106,6 +106,7 @@ What it resets and what it keeps, in detail: [technical reference](docs/technica
 | `tools/` | The update script (`obs-config-update`) and the smaller tools the setup scripts use, each as a `.py` (Ubuntu) and `.ps1` (Windows) pair |
 | `tools/hum-notch-vst/` | The notch filter plugins: C source, the Linux build script, and prebuilt Windows DLLs |
 | `audio/` | PipeWire files for the Zoom microphone, and the sacrament playlist |
+| `tests/` | Checks for the notch filters (`python3 -m unittest discover tests`) |
 | `autoinstall/` | A template for installing Ubuntu on a new computer, unattended |
 | `vendor/` | The obs-ptz Flatpak bundle |
 | `docs/` | The technical reference and the Windows test guide |
