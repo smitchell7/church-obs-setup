@@ -38,6 +38,6 @@ repos:
     hooks:
       - id: psscriptanalyzer
         name: PSScriptAnalyzer
-        entry: pwsh -NoProfile -Command "$r = $args | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Error,Warning }; $r | Format-Table -AutoSize | Out-String -Width 200; if ($r) { exit 1 }"
+        entry: pwsh -NoProfile -NonInteractive -File .github/scripts/psscriptanalyzer.ps1
         language: system
         types: [powershell]
