@@ -52,7 +52,7 @@ The preset scenes come as a Left and a Right version ("Left Pulpit - P0", "Right
 - Scenes: Left Camera, Right Camera, Left and Right Pulpit - P0, Left and Right Full Room - P3, Sacrament, Blackmagic, Lower Thirds - Lyrics, Lower Thirds - Speakers, Lower Thirds - Camera.
 - **Blackmagic** shows the House Right - ATEM Mini source full screen with sound from "USB Audio". Use it for whatever the ATEM Mini is switched to, such as the Rostrum HDMI or video from the work room.
 - Multiview: Left Camera, Right Camera, Sacrament, Blackmagic and the three Lower Thirds.
-- This is the "main OBS" that the control laptop watches. 
+- This is the "main OBS" that the control laptop watches.
 
 ## Lower thirds (Stake Meeting collections)
 

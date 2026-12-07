@@ -1,0 +1,43 @@
+exclude: ^(vendor/|tools/hum-notch-vst/windows/)
+
+repos:
+  # General repository hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]  # any CRLF (Windows) line ending fails
+      - id: check-yaml
+        exclude: ^autoinstall/user-data\.template\.yaml$  # @PLACEHOLDERS@ are filled in by render-autoinstall.py
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  # Python linting and formatting
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # Shell script linting
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
+
+  # PowerShell linting (needs pwsh with the PSScriptAnalyzer module; both are
+  # on GitHub's Ubuntu runners. Locally without them: SKIP=psscriptanalyzer)
+  - repo: local
+    hooks:
+      - id: psscriptanalyzer
+        name: PSScriptAnalyzer
+        entry: pwsh -NoProfile -NonInteractive -File .github/scripts/psscriptanalyzer.ps1
+        language: system
+        types: [powershell]

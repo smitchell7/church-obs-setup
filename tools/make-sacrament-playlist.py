@@ -9,6 +9,7 @@ Writes DIR/sacrament-playlist.mp3 (and keeps each hymn in DIR/hymns/). Re-runnin
 what is missing and only rebuilds the playlist when the list or the hymns changed. A hymn that
 cannot be downloaded is skipped with a warning.
 """
+
 import argparse
 import pathlib
 import re
@@ -21,11 +22,15 @@ PAGE = "https://www.churchofjesuschrist.org/media/music/songs/{}?lang=eng"
 UA = {"User-Agent": "Mozilla/5.0"}
 # The page lists every recording; the piano accompaniment is the AUDIO_ACCOMPANIMENT one. Most hymns have it as
 # an MP3; some newer ones (e.g. Bread of Life, Living Water) only as an M4A, which is converted to MP3.
-ACCOMP_RE = re.compile(r'"assetType":"AUDIO_ACCOMPANIMENT","distributionUrl":"([^"]+\.(mp3|m4a))"')
+ACCOMP_RE = re.compile(
+    r'"assetType":"AUDIO_ACCOMPANIMENT","distributionUrl":"([^"]+\.(mp3|m4a))"'
+)
 
 
 def fetch(url, timeout=60):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+    with urllib.request.urlopen(
+        urllib.request.Request(url, headers=UA), timeout=timeout
+    ) as r:
         return r.read()
 
 
@@ -53,8 +58,25 @@ def download(slug, dest):
         src = dest.with_suffix(".part.m4a")
         src.write_bytes(data)
         try:
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vn", "-c:a", "libmp3lame",
-                            "-q:a", "4", "-f", "mp3", str(tmp)], check=True)
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(src),
+                    "-vn",
+                    "-c:a",
+                    "libmp3lame",
+                    "-q:a",
+                    "4",
+                    "-f",
+                    "mp3",
+                    str(tmp),
+                ],
+                check=True,
+            )
         finally:
             src.unlink(missing_ok=True)
     tmp.replace(dest)
@@ -93,11 +115,33 @@ def main():
 
     with tempfile.TemporaryDirectory() as td:
         listing = pathlib.Path(td) / "concat.txt"
-        listing.write_text("".join("file '%s'\n" % str(f).replace("'", "'\\''") for f in files))
+        listing.write_text(
+            "".join("file '%s'\n" % str(f).replace("'", "'\\''") for f in files)
+        )
         part = out.with_suffix(".part.mp3")
         # Re-encode to one format so hymns recorded differently still join cleanly.
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
-               "-vn", "-ac", "2", "-ar", "44100", "-c:a", "libmp3lame", "-q:a", "4", str(part)]
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(listing),
+            "-vn",
+            "-ac",
+            "2",
+            "-ar",
+            "44100",
+            "-c:a",
+            "libmp3lame",
+            "-q:a",
+            "4",
+            str(part),
+        ]
         subprocess.run(cmd, check=True)
         part.replace(out)
     print("built %s from %d hymns" % (out, len(files)))

@@ -78,7 +78,7 @@ main() {
     zenity --text-info --title="$TITLE: details" --width=800 --height=500 --filename="$LOG"
     return
   }
-  local rows=() current_name= prompt
+  local rows=() current_name='' prompt
   while IFS=$'\t' read -r folder name mark; do
     [ -n "$folder" ] || continue
     if [ "$mark" = current ]; then rows+=(TRUE "$name" "$folder"); current=$folder; current_name=$name; else rows+=(FALSE "$name" "$folder"); fi

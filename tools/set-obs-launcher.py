@@ -11,6 +11,7 @@ automatically at login (~/.config/autostart/com.obsproject.Studio.desktop), that
 On every other computer it does nothing, and removes the copy if an earlier run made one, so OBS starts directly.
 setup-obs-flatpak.sh and obs-config-update.py run it.
 """
+
 import pathlib
 import re
 import subprocess
@@ -19,7 +20,9 @@ APP = "com.obsproject.Studio"
 MARK = "X-Church-OBS-Launch=true"
 REPO = pathlib.Path(__file__).resolve().parent.parent
 LAUNCHER = REPO / "tools" / "obs-launch.sh"
-SYSTEM_ENTRY = pathlib.Path(f"/var/lib/flatpak/exports/share/applications/{APP}.desktop")
+SYSTEM_ENTRY = pathlib.Path(
+    f"/var/lib/flatpak/exports/share/applications/{APP}.desktop"
+)
 USER_ENTRY = pathlib.Path.home() / ".local/share/applications" / f"{APP}.desktop"
 AUTOSTART = pathlib.Path.home() / ".config/autostart" / f"{APP}.desktop"
 
@@ -28,8 +31,12 @@ def overrides():
     out = ""
     for scope in (["--user"], []):
         try:
-            out += subprocess.run(["flatpak", "override", *scope, "--show", APP], capture_output=True, text=True,
-                                  timeout=20).stdout
+            out += subprocess.run(
+                ["flatpak", "override", *scope, "--show", APP],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            ).stdout
         except (OSError, subprocess.SubprocessError):
             pass
     return out
@@ -37,7 +44,10 @@ def overrides():
 
 def x11(text):
     sockets = " ".join(re.findall(r"^sockets=(.*)$", text, re.M))
-    return "!wayland" in sockets or re.search(r"^QT_QPA_PLATFORM=xcb\s*$", text, re.M) is not None
+    return (
+        "!wayland" in sockets
+        or re.search(r"^QT_QPA_PLATFORM=xcb\s*$", text, re.M) is not None
+    )
 
 
 ORIGINAL = "X-Church-OBS-Original-Exec="
@@ -53,7 +63,7 @@ def with_launcher(entry_text):
         if line.startswith("Exec=") and APP in line:
             # The launcher runs OBS's own command unchanged (its Flatpak options and its file-forwarding
             # @@u %U @@ arguments, which only work together), then maximizes the window.
-            command = line[len("Exec="):]
+            command = line[len("Exec=") :]
             out.append(ORIGINAL + command)
             line = f'Exec=bash "{LAUNCHER}" {command}'
         out.append(line)
@@ -69,7 +79,7 @@ def without_launcher(entry_text):
         if line == MARK:
             continue
         if line.startswith(ORIGINAL):
-            original = line[len(ORIGINAL):]
+            original = line[len(ORIGINAL) :]
             continue
         if original is not None and line.startswith("Exec="):
             line, original = "Exec=" + original, None
@@ -83,21 +93,27 @@ def ours(path):
 
 if x11(overrides()):
     if not SYSTEM_ENTRY.exists():
-        print(f"OBS runs under X11, but {SYSTEM_ENTRY} is missing; OBS was not pointed at obs-launch.sh.")
+        print(
+            f"OBS runs under X11, but {SYSTEM_ENTRY} is missing; OBS was not pointed at obs-launch.sh."
+        )
     else:
         USER_ENTRY.parent.mkdir(parents=True, exist_ok=True)
         USER_ENTRY.write_text(with_launcher(SYSTEM_ENTRY.read_text()))
         if AUTOSTART.exists():
             AUTOSTART.write_text(with_launcher(AUTOSTART.read_text()))
-        print("OBS runs under X11 here: the OBS app-menu entry and dock icon now start it maximized (tools/obs-launch.sh).")
+        print(
+            "OBS runs under X11 here: the OBS app-menu entry and dock icon now start it maximized (tools/obs-launch.sh)."
+        )
 else:
     # Not X11: touch nothing, except to undo what an earlier run made (if the computer went back to Wayland).
     undone = False
     if ours(USER_ENTRY):
-        USER_ENTRY.unlink()   # the user copy was ours: removing it brings back OBS's own entry
+        USER_ENTRY.unlink()  # the user copy was ours: removing it brings back OBS's own entry
         undone = True
     if ours(AUTOSTART):
         AUTOSTART.write_text(without_launcher(AUTOSTART.read_text()))
         undone = True
     if undone:
-        print("OBS doesn't run under X11 here: removed the maximize launcher, so OBS starts directly.")
+        print(
+            "OBS doesn't run under X11 here: removed the maximize launcher, so OBS starts directly."
+        )

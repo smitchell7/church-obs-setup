@@ -28,6 +28,7 @@ Usage (as the person who uses OBS, not with sudo; close OBS first):
   it. --default answers up front. Run without a terminal to ask in, it leaves OBS's current one.
 - --list only lists the collections (for the OBS Configuration Reset button, tools/obs-config-reset-button/button.sh).
 """
+
 import argparse
 import json
 import os
@@ -42,44 +43,85 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 OBS_DIR = pathlib.Path.home() / ".var/app/com.obsproject.Studio/config/obs-studio"
 SCENES = OBS_DIR / "basic" / "scenes"
 
-parser = argparse.ArgumentParser(description="Update just the OBS scene collections from this repo.")
-parser.add_argument("--default", help="the collection OBS opens on (a folder name in obs-configuration/)")
-parser.add_argument("--list", action="store_true",
-                    help="only list the collections, in menu order, as FOLDER<tab>NAME<tab>current-or-empty, then stop")
+parser = argparse.ArgumentParser(
+    description="Update just the OBS scene collections from this repo."
+)
+parser.add_argument(
+    "--default",
+    help="the collection OBS opens on (a folder name in obs-configuration/)",
+)
+parser.add_argument(
+    "--list",
+    action="store_true",
+    help="only list the collections, in menu order, as FOLDER<tab>NAME<tab>current-or-empty, then stop",
+)
 args = parser.parse_args()
+
 
 def obs_running():
     """Flatpak's own list of running apps; pgrep only where that isn't available (it can also match helper
     processes that mention the app id)."""
     try:
-        ps = subprocess.run(["flatpak", "ps", "--columns=application"], capture_output=True, text=True, timeout=20)
+        ps = subprocess.run(
+            ["flatpak", "ps", "--columns=application"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
         if ps.returncode == 0:
             return "com.obsproject.Studio" in ps.stdout.split()
     except (OSError, subprocess.SubprocessError):
         pass
-    return subprocess.run(["pgrep", "-f", "com.obsproject.Studio"], capture_output=True).returncode == 0
+    return (
+        subprocess.run(
+            ["pgrep", "-f", "com.obsproject.Studio"], capture_output=True
+        ).returncode
+        == 0
+    )
 
 
 if not args.list and obs_running():
     sys.exit("Close OBS first, then run this again.")
 # Which collection OBS opens on: the same menu, in the same order, as setup-obs-flatpak.sh.
 found = sorted(p.name for p in (REPO / "obs-configuration").iterdir() if p.is_dir())
-names = [n for n in ("sacrament-alkire-and-quail", "sacrament-independence", "stake-meeting-alkire-and-quail", "stake-meeting-independence", "stake-meeting-independence-control") if n in found]
+names = [
+    n
+    for n in (
+        "sacrament-alkire-and-quail",
+        "sacrament-independence",
+        "stake-meeting-alkire-and-quail",
+        "stake-meeting-independence",
+        "stake-meeting-independence-control",
+    )
+    if n in found
+]
 names += [n for n in found if n not in names]
 configs = [REPO / "obs-configuration" / n for n in names]
 # Which collection OBS opens on: asked every time, with the one OBS was using marked; Enter keeps it.
 current_file = ""
 if (OBS_DIR / "user.ini").exists():
-    for line in (OBS_DIR / "user.ini").read_text(encoding="utf-8-sig", errors="replace").splitlines():
+    for line in (
+        (OBS_DIR / "user.ini")
+        .read_text(encoding="utf-8-sig", errors="replace")
+        .splitlines()
+    ):
         if line.startswith("SceneCollectionFile="):
             current_file = line.split("=", 1)[1].strip()
             break
-current = current_file.removesuffix(".json") if current_file.removesuffix(".json") in names else ""
+current = (
+    current_file.removesuffix(".json")
+    if current_file.removesuffix(".json") in names
+    else ""
+)
 if args.list:
     # For the OBS Configuration Reset button (tools/obs-config-reset-button/button.sh), which asks in a window instead.
     for config, n in zip(configs, names):
         collection = next(config.glob("*.json"), None)
-        title = json.loads(collection.read_text(encoding="utf-8")).get("name", n) if collection else n
+        title = (
+            json.loads(collection.read_text(encoding="utf-8")).get("name", n)
+            if collection
+            else n
+        )
         print(f"{n}\t{title}\t{'current' if n == current else ''}")
     sys.exit(0)
 if args.default:
@@ -99,20 +141,29 @@ elif sys.stdin.isatty() and names:
             args.default = names[int(answer) - 1]
             break
 elif current:
-    print(f"Keeping the scene collection OBS was using ({current_file}). Use --default NAME to change it.")
+    print(
+        f"Keeping the scene collection OBS was using ({current_file}). Use --default NAME to change it."
+    )
 
 
 def pick_microphone():
     """The input setup-obs-flatpak.sh would pick: the Sound Blaster, else a USB input, else any real input."""
     try:
-        out = subprocess.run(["pactl", "list", "short", "sources"], capture_output=True, text=True).stdout
+        out = subprocess.run(
+            ["pactl", "list", "short", "sources"], capture_output=True, text=True
+        ).stdout
     except FileNotFoundError:
         return "default"
-    sources = [line.split("\t")[1] for line in out.splitlines()
-               if "\t" in line and not line.split("\t")[1].endswith(".monitor")]
-    for test in (lambda s: "sound_blaster" in s.lower(),
-                 lambda s: s.lower().startswith("alsa_input.usb"),
-                 lambda s: s.startswith("alsa_input.")):
+    sources = [
+        line.split("\t")[1]
+        for line in out.splitlines()
+        if "\t" in line and not line.split("\t")[1].endswith(".monitor")
+    ]
+    for test in (
+        lambda s: "sound_blaster" in s.lower(),
+        lambda s: s.lower().startswith("alsa_input.usb"),
+        lambda s: s.startswith("alsa_input."),
+    ):
         found = [s for s in sources if test(s)]
         if found:
             return found[0]
@@ -125,33 +176,55 @@ print(f"Scene collections from {REPO / 'obs-configuration'}")
 for config in configs:
     for src in sorted(config.glob("*.json")):
         dest = SCENES / src.name
-        collection = json.loads(src.read_text(encoding="utf-8").replace("@HOME@", str(pathlib.Path.home())))
+        collection = json.loads(
+            src.read_text(encoding="utf-8").replace("@HOME@", str(pathlib.Path.home()))
+        )
         old = {}
         if dest.exists():
             try:
-                old = {s["name"]: s for s in json.loads(dest.read_text(encoding="utf-8"))["sources"]}
+                old = {
+                    s["name"]: s
+                    for s in json.loads(dest.read_text(encoding="utf-8"))["sources"]
+                }
             except (ValueError, KeyError):
                 pass
         kept = []
         for s in collection["sources"]:
             settings = s.setdefault("settings", {})
             before = old.get(s["name"], {}).get("settings", {})
-            if s.get("id") == "pulse_input_capture" and settings.get("device_id") == "@AUDIO_DEVICE@":
+            if (
+                s.get("id") == "pulse_input_capture"
+                and settings.get("device_id") == "@AUDIO_DEVICE@"
+            ):
                 if before.get("device_id") and before["device_id"] != "@AUDIO_DEVICE@":
                     settings["device_id"] = before["device_id"]
                     kept.append(s["name"])
                 else:
                     microphone = microphone or pick_microphone()
                     settings["device_id"] = microphone
-            elif s.get("id") == "v4l2_input" and not settings.get("device_id") and before.get("device_id"):
+            elif (
+                s.get("id") == "v4l2_input"
+                and not settings.get("device_id")
+                and before.get("device_id")
+            ):
                 settings["device_id"] = before["device_id"]
                 kept.append(s["name"])
-            elif s.get("id") == "ndi_source" and not settings.get("ndi_source_name") and before.get("ndi_source_name"):
+            elif (
+                s.get("id") == "ndi_source"
+                and not settings.get("ndi_source_name")
+                and before.get("ndi_source_name")
+            ):
                 settings["ndi_source_name"] = before["ndi_source_name"]
                 kept.append(s["name"])
         if dest.exists():
-            shutil.copy2(dest, dest.with_name(f"{dest.name}.{time.strftime('%Y%m%d-%H%M%S')}.bak"))
-        dest.write_text(json.dumps(collection, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
+            shutil.copy2(
+                dest,
+                dest.with_name(f"{dest.name}.{time.strftime('%Y%m%d-%H%M%S')}.bak"),
+            )
+        dest.write_text(
+            json.dumps(collection, indent=4, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
         print(f"Updated {src.name} ({collection['name']})")
         if kept:
             print(f"    kept from OBS: {', '.join(kept)}")
@@ -159,30 +232,63 @@ for config in configs:
 # The notch filters on "USB Audio" load VST plugins from ~/.vst. Build any that are missing and point the OBS
 # Flatpak at that folder (VST_PATH), as the setup script does; without either, OBS skips those filters.
 VST_DIR = pathlib.Path.home() / ".vst"
-plugins = {pathlib.PurePosixPath(path).name for c in configs for f in c.glob("*.json")
-           for path in re.findall(r'"plugin_path":\s*"([^"]+)"', f.read_text(encoding="utf-8"))}
+plugins = {
+    pathlib.PurePosixPath(path).name
+    for c in configs
+    for f in c.glob("*.json")
+    for path in re.findall(r'"plugin_path":\s*"([^"]+)"', f.read_text(encoding="utf-8"))
+}
 missing = sorted(name for name in plugins if not (VST_DIR / name).exists())
 if missing:
     if shutil.which("gcc"):
-        print(f"Building the notch filter plugins into {VST_DIR} (missing: {', '.join(missing)})")
-        subprocess.run(["bash", str(REPO / "tools" / "hum-notch-vst" / "build.sh")], check=False)
+        print(
+            f"Building the notch filter plugins into {VST_DIR} (missing: {', '.join(missing)})"
+        )
+        subprocess.run(
+            ["bash", str(REPO / "tools" / "hum-notch-vst" / "build.sh")], check=False
+        )
     else:
-        print(f"WARNING: {', '.join(missing)} not in {VST_DIR} and gcc is missing, so the notch filters on "
-              "'USB Audio' will not load. Run: sudo apt-get install -y gcc && bash tools/hum-notch-vst/build.sh")
+        print(
+            f"WARNING: {', '.join(missing)} not in {VST_DIR} and gcc is missing, so the notch filters on "
+            "'USB Audio' will not load. Run: sudo apt-get install -y gcc && bash tools/hum-notch-vst/build.sh"
+        )
 if plugins and shutil.which("flatpak"):
-    override = subprocess.run(["flatpak", "override", "--user", "--show", "com.obsproject.Studio"],
-                              capture_output=True, text=True).stdout
+    override = subprocess.run(
+        ["flatpak", "override", "--user", "--show", "com.obsproject.Studio"],
+        capture_output=True,
+        text=True,
+    ).stdout
     if f"VST_PATH={VST_DIR}" not in override:
-        result = subprocess.run(["flatpak", "override", "--user", f"--env=VST_PATH={VST_DIR}", "com.obsproject.Studio"])
+        result = subprocess.run(
+            [
+                "flatpak",
+                "override",
+                "--user",
+                f"--env=VST_PATH={VST_DIR}",
+                "com.obsproject.Studio",
+            ]
+        )
         if result.returncode == 0:
-            print(f"Set VST_PATH={VST_DIR} for OBS, so it loads the notch filter plugins")
+            print(
+                f"Set VST_PATH={VST_DIR} for OBS, so it loads the notch filter plugins"
+            )
         else:
-            print("WARNING: could not set VST_PATH for OBS; the notch filters on 'USB Audio' will not load.")
+            print(
+                "WARNING: could not set VST_PATH for OBS; the notch filters on 'USB Audio' will not load."
+            )
 
 # The window layout and studio mode off, put back every time, as the setup script does.
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-docks.py"), str(OBS_DIR)], check=True)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-obs-docks.py"), str(OBS_DIR)],
+    check=True,
+)
 # No notification or Software Updater popups on top of OBS (turned off again if someone turned them on).
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-gnome-notifications.py")], check=False)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-gnome-notifications.py")],
+    check=False,
+)
+
+
 # The popups that need root (Ubuntu release upgrade offers, crash reports) are kept off at every boot by a service
 # the setup script installs. This can't install it without sudo, so it only checks, and says so if it's missing.
 def _lines(path):
@@ -191,24 +297,51 @@ def _lines(path):
 
 _upgrades = _lines(pathlib.Path("/etc/update-manager/release-upgrades"))
 _apport = _lines(pathlib.Path("/etc/default/apport"))
-_unit = subprocess.run(["systemctl", "is-enabled", "church-no-popups.service"], capture_output=True, text=True)
-if (_unit.stdout.strip() != "enabled"
-        or (_upgrades is not None and "Prompt=never" not in _upgrades)
-        or (_apport is not None and "enabled=1" in _apport)):
-    print("NOTE: Ubuntu release upgrade offers or crash-report popups are not turned off for good on this computer."
-          " Run the setup script once (it needs sudo) to fix that; see 'Ubuntu Install README.md'.")
+_unit = subprocess.run(
+    ["systemctl", "is-enabled", "church-no-popups.service"],
+    capture_output=True,
+    text=True,
+)
+if (
+    _unit.stdout.strip() != "enabled"
+    or (_upgrades is not None and "Prompt=never" not in _upgrades)
+    or (_apport is not None and "enabled=1" in _apport)
+):
+    print(
+        "NOTE: Ubuntu release upgrade offers or crash-report popups are not turned off for good on this computer."
+        " Run the setup script once (it needs sudo) to fix that; see 'Ubuntu Install README.md'."
+    )
 # The rest of the OBS configuration the setup script makes (it never needs sudo):
 # audio monitoring into the "OBS Monitoring (not for Zoom)" speaker that feeds Zoom's "OBS Mic", and
 # the WebSocket server for remote control (the computer's current password is kept).
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-monitor.py"), str(OBS_DIR)], check=True)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-obs-monitor.py"), str(OBS_DIR)],
+    check=True,
+)
 env = {k: v for k, v in os.environ.items() if k != "OBS_WEBSOCKET_PASSWORD"}
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-websocket.py"), str(OBS_DIR)], check=True, env=env)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-obs-websocket.py"), str(OBS_DIR)],
+    check=True,
+    env=env,
+)
 # OBS pinned to the GNOME dock (put back if someone unpinned it).
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-dock-pin.py")], check=False)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-obs-dock-pin.py")], check=False
+)
 # Only where OBS runs under X11: start it maximized through tools/obs-launch.sh (changes nothing elsewhere).
-subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-launcher.py")], check=False)
+subprocess.run(
+    [sys.executable, "-I", str(REPO / "tools" / "set-obs-launcher.py")], check=False
+)
 
 if args.default:
     collection = next((REPO / "obs-configuration" / args.default).glob("*.json"))
-    subprocess.run([sys.executable, "-I", str(REPO / "tools" / "set-obs-collection.py"), str(OBS_DIR), str(collection)],
-                   check=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(REPO / "tools" / "set-obs-collection.py"),
+            str(OBS_DIR),
+            str(collection),
+        ],
+        check=True,
+    )
