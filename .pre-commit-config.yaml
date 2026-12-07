@@ -8,6 +8,8 @@ repos:
       - id: trailing-whitespace
         args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]  # any CRLF (Windows) line ending fails
       - id: check-yaml
         exclude: ^autoinstall/user-data\.template\.yaml$  # @PLACEHOLDERS@ are filled in by render-autoinstall.py
       - id: check-json
