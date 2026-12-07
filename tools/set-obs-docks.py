@@ -7,11 +7,16 @@ studio mode off, so a dock closed or moved, or studio mode turned on, by acciden
 update. Also turns off OBS's popup about closing a dock. Close OBS first: it writes its own layout when it exits.
 The Windows twin is set-obs-docks.ps1.
 """
+
 import configparser
 import pathlib
 import sys
 
-LAYOUT = pathlib.Path(__file__).resolve().parent.parent / "obs-configuration" / "obs-layout.ini"
+LAYOUT = (
+    pathlib.Path(__file__).resolve().parent.parent
+    / "obs-configuration"
+    / "obs-layout.ini"
+)
 
 
 def load(path):
@@ -40,7 +45,9 @@ user = load(ini)
 section(user, "General")["WarnedAboutClosingDocks"] = "true"
 window = section(user, "BasicWindow")
 window.update(load(LAYOUT)["BasicWindow"])
-window.pop("ChurchLayout", None)  # left by an older version of this script, which installed each layout only once
+window.pop(
+    "ChurchLayout", None
+)  # left by an older version of this script, which installed each layout only once
 # Studio mode off. OBS saves the mode on exit, so this is only the starting state; the next run sets it again.
 window["PreviewProgramMode"] = "false"
 save(user, ini)

@@ -5,6 +5,7 @@ Usage: set-obs-monitor.py OBS_CONFIG_DIR  (e.g. ~/.var/app/com.obsproject.Studio
 Sets it in every existing profile; if OBS has never been run, creates a "Church" profile with it.
 Studio mode is set by set-obs-docks.py.
 """
+
 import configparser
 import pathlib
 import sys
@@ -43,11 +44,16 @@ for profile in profiles:
     cp = load(ini)
     for section, values in (
         ("General", {"Name": profile.name}),
-        ("Audio", {"MonitoringDeviceId": DEVICE_ID, "MonitoringDeviceName": DEVICE_NAME}),
+        (
+            "Audio",
+            {"MonitoringDeviceId": DEVICE_ID, "MonitoringDeviceName": DEVICE_NAME},
+        ),
     ):
         if not cp.has_section(section):
             cp.add_section(section)
         for k, v in values.items():
-            cp[section].setdefault(k, v) if section == "General" else cp[section].__setitem__(k, v)
+            cp[section].setdefault(k, v) if section == "General" else cp[
+                section
+            ].__setitem__(k, v)
     save(cp, ini)
     print(f"Monitoring device set in {ini}")

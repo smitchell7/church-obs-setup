@@ -38,6 +38,7 @@ PIN_DOCK=ask
 CONFIG_CHOICE=ask
 INSTALL=no
 DOCK_SCHEMA_FILE=${DOCK_SCHEMA_FILE:-/usr/share/glib-2.0/schemas/50_church_defaults.gschema.override}
+# shellcheck disable=SC2034  # PIN_DOCK: --pin-dock and --no-pin-dock are accepted and ignored
 for arg in "$@"; do
   case "$arg" in
     --pin-dock) PIN_DOCK=yes ;;
@@ -84,7 +85,7 @@ DSK_REPO="${DSK_REPO:-harmanmj/obs-downstream-keyer}"
 DSK_BUNDLE="${DSK_BUNDLE:-}"
 # DSK_SOURCE is one of: file (DSK_BUNDLE was given), release (downloaded from DSK_REPO), flathub (DSK_REPO has
 # no Flatpak published), unknown (GitHub could not be reached, or curl is not installed yet)
-DSK_SOURCE=unknown DSK_SUM= DSK_NAME=
+DSK_SOURCE=unknown DSK_SUM='' DSK_NAME=''
 DSK_TMP=$(mktemp -d)
 trap 'rm -rf "$DSK_TMP"' EXIT
 dsk_lookup() {
@@ -177,6 +178,7 @@ if [ "$INSTALL" = yes ]; then echo "  --install given: installing and updating e
 if want "$NEED_APT"; then
   echo "==> [1/6] Installing system tools"
   apt-get update -y
+  # shellcheck disable=SC2046  # wmctrl only on X11; unquoted so it adds nothing otherwise
   apt-get install -y flatpak python3-pil curl pulseaudio-utils ffmpeg gcc git zenity v4l2loopback-dkms \
     $([ "$OBS_X11" = yes ] && echo wmctrl)
 fi

@@ -4,6 +4,7 @@
 Usage: set-obs-collection.py OBS_CONFIG_DIR COLLECTION.json
        (e.g. ~/.var/app/com.obsproject.Studio/config/obs-studio obs-configuration/sacrament-alkire-and-quail/sacrament-alkire-and-quail.json)
 """
+
 import configparser
 import json
 import pathlib

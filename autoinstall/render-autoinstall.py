@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fill user-data.template.yaml from secrets.env and write user-data (git-ignored)."""
+
 import pathlib
 import re
 import subprocess
@@ -17,7 +18,11 @@ password = values.get("PASSWORD_BROADCAST", "")
 if not password:
     sys.exit("Set PASSWORD_BROADCAST in secrets.env")
 values["HASH_BROADCAST"] = subprocess.run(
-    ["openssl", "passwd", "-6", "-stdin"], input=password, capture_output=True, text=True, check=True
+    ["openssl", "passwd", "-6", "-stdin"],
+    input=password,
+    capture_output=True,
+    text=True,
+    check=True,
 ).stdout.strip()
 
 text = (here / "user-data.template.yaml").read_text()
@@ -35,5 +40,7 @@ if missing or leftover:
 named = f"{values['HOSTNAME_PREFIX']}-ubuntu-autoinstall.yaml"
 for name in ("user-data", named):
     (here / name).write_text(text)
-print(f"Wrote {here / 'user-data'} (for the installer, with an empty meta-data next to it) and {here / named}.")
+print(
+    f"Wrote {here / 'user-data'} (for the installer, with an empty meta-data next to it) and {here / named}."
+)
 print("Both contain secrets; do not commit them.")
