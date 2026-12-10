@@ -10,7 +10,7 @@ Usage (as the person who uses OBS, not with sudo; close OBS first):
 
 - Each file it replaces is saved next to it as *.bak.
 - Keeps what was already picked in OBS, by source name: the "USB Audio" microphone, capture devices and
-  NDI senders. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
+  NDI senders, and a PTZ camera address left blank in the repo. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
 - Builds the notch filter plugins (tools/hum-notch-vst/build.sh) into ~/.vst if any are missing, and sets
   VST_PATH for the OBS Flatpak so it finds them.
 - Turns off GNOME's notifications (popups and the list) and keeps Software Updater from opening by itself
@@ -64,7 +64,7 @@ if not args.list and obs_running():
     sys.exit("Close OBS first, then run this again.")
 # Which collection OBS opens on: the same menu, in the same order, as setup-obs-flatpak.sh.
 found = sorted(p.name for p in (REPO / "obs-configuration").iterdir() if p.is_dir())
-names = [n for n in ("sacrament-alkire-and-quail", "sacrament-independence", "stake-meeting-alkire-and-quail", "stake-meeting-independence", "stake-meeting-independence-control") if n in found]
+names = [n for n in ("sacrament-alkire-and-quail", "sacrament-independence", "stake-meeting-alkire-and-quail-single-camera", "stake-meeting-alkire-and-quail-two-cameras", "stake-meeting-independence") if n in found]
 names += [n for n in found if n not in names]
 configs = [REPO / "obs-configuration" / n for n in names]
 # Which collection OBS opens on: asked every time, with the one OBS was using marked; Enter keeps it.
@@ -149,6 +149,13 @@ for config in configs:
             elif s.get("id") == "ndi_source" and not settings.get("ndi_source_name") and before.get("ndi_source_name"):
                 settings["ndi_source_name"] = before["ndi_source_name"]
                 kept.append(s["name"])
+            # A PTZ camera whose address is blank in the repo (the movable one) keeps the address typed in OBS.
+            old_filters = {f.get("name"): f for f in old.get(s["name"], {}).get("filters", [])}
+            for f in s.get("filters", []):
+                fs, prev = f.setdefault("settings", {}), old_filters.get(f.get("name"), {}).get("settings", {})
+                if f.get("id", "").startswith("ca.secretlab.obs-ptz.") and not fs.get("host") and prev.get("host"):
+                    fs["host"] = prev["host"]
+                    kept.append(s["name"])
         if dest.exists():
             shutil.copy2(dest, dest.with_name(f"{dest.name}.{time.strftime('%Y%m%d-%H%M%S')}.bak"))
         dest.write_text(json.dumps(collection, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")

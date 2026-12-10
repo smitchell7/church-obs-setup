@@ -6,30 +6,44 @@ This folder holds every OBS scene collection, one folder each, and the OBS windo
 |---|---|---|----|
 | 1 | `sacrament-alkire-and-quail` | Sacrament - Alkire and Quail Building | Weekly sacrament meetings |
 | 2 | `sacrament-independence` | Sacrament - Independence Building | Weekly sacrament meetings |
-| 3 | `stake-meeting-alkire-and-quail` | Stake Meeting - Alkire and Quail Building | Stake broadcasts, run on its own |
-| 4 | `stake-meeting-independence` | Stake Meeting - Independence Building | Stake broadcasts, with the control laptop |
-| 5 | `stake-meeting-independence-control` | Stake Meeting - Independence Building - Control | The control laptop at a stake broadcast. Used in collaboration with the stake-meeting-independece scene collection to control the cameras |
+| 3 | `stake-meeting-alkire-and-quail-single-camera` | Stake Meeting - Alkire and Quail Building - Single Camera | Stake broadcasts, run on its own |
+| 4 | `stake-meeting-alkire-and-quail-two-cameras` | Stake Meeting - Alkire and Quail Building - Two Cameras | Stake broadcasts with a second, movable camera |
+| 5 | `stake-meeting-independence` | Stake Meeting - Independence Building | Stake broadcasts |
 
 Any of them can be opened later from OBS's **Scene Collection** menu. The Sacrament and Stake Meeting collections open on Full Room - P3 (Left Full Room - P3 in Independence).
 
+The control laptop's collection (**Stake Meeting - Independence Building - Control**) is no longer installed. It is kept, with its `monitor.html`, on the [`scene-collection-archive` branch](https://github.com/harmanmj/church-obs-setup/tree/scene-collection-archive/stake-meeting-independence-control) of harmanmj/church-obs-setup. Computers set up before then still list it in OBS; it is safe to remove it (**Scene Collection** menu, open it, then **Remove**).
+
 ## What every collection has
 
-- **Preset scenes** are named with the camera preset they recall: Pulpit - P0, Chorister - P1, Rostrum - P2, Full Room - P3, Piano - P4, Speaker Close-up - P5, Piano and Pulpit - P6, Organ - P7, Choir - P8. Picking one moves the camera to that preset. The positions themselves are saved in the camera, not in these files.
+- **Preset scenes** are named with the camera preset they recall: Pulpit - P0, Chorister - P1, Rostrum - P2, Full Room - P3, Piano - P4, Speaker Close-up - P5, Piano and Pulpit - P6, Organ - P7, Choir - P8. Picking one moves the camera to that preset. The positions themselves are saved in the camera, not in these files. The Two Cameras and Independence stake collections have scenes only for P0 to P3; other positions are set as needed with the PTZ Controls dock, where all nine presets are still listed as a starting point.
 - **Camera** scenes (Stake Meeting only) show the camera without recalling a preset, so it stays where it is and you steer it with the PTZ Controls dock.
 - **Sacrament** plays the sacrament graphic and music, with no microphone. Changing to it switches the Zoom audio from the microphone to the music, and changing back switches it again.
 - **Sound** comes from the "USB Audio" source (the Sound Blaster where there is one) in every scene except Sacrament. It starts at -8 dB with four notch filters (hum, squeal and two tones). The cameras' own audio isn't used.
 
 ## Alkire and Quail Building
 
-One camera, at 192.168.111.245. Its video comes into OBS over NDI. Audio Comes in VIA USB Audio Card. In both collections the camera's NDI source (PTZ Camera - NDI) has **Timeout: Clear/reset the last received content (3sec)**, so when the camera goes into standby the scenes go black instead of holding its last picture.
+One camera, at 192.168.111.245. Its video comes into OBS over NDI. Audio Comes in VIA USB Audio Card. In the Sacrament and Single Camera collections the camera's NDI source (PTZ Camera - NDI) has **Timeout: Clear/reset the last received content (3sec)**, so when the camera goes into standby the scenes go black instead of holding its last picture.
 
 **Sacrament - Alkire and Quail Building**
 - Scenes: P0 to P8, Sacrament.
 - Multiview: Pulpit - P0 and Sacrament.
 
-**Stake Meeting - Alkire and Quail Building**
-- Scenes: Camera, P0 to P8, Sacrament, Lower Thirds - Lyrics, Lower Thirds - Speakers, Lower Thirds - Camera.
-- Multiview: Camera, Sacrament and the three Lower Thirds.
+**Stake Meeting - Alkire and Quail Building - Single Camera**
+- Scenes: Camera, P0 to P8, Sacrament, Lower Thirds - Lyrics, Lower Thirds - Speakers. No Lower Thirds - Camera (or Video Overlay keyer): with one camera there is nothing to put in the corner.
+- Multiview: Camera, Sacrament and the two Lower Thirds.
+- This collection used to be called **Stake Meeting - Alkire and Quail Building** (folder `stake-meeting-alkire-and-quail`). Computers set up before the rename still list the old one in OBS as well; it is safe to remove it (**Scene Collection** menu, open the old one, then **Remove**).
+
+**Stake Meeting - Alkire and Quail Building - Two Cameras**
+For a stake meeting with a second, **movable** PTZ camera on a stand, placed wherever the meeting needs it, as well as the mounted camera.
+- Scenes: Mounted Camera, Movable Camera, Pulpit - P0, Chorister - P1, Rostrum - P2, Full Room - P3, Sacrament, Lower Thirds - Lyrics, Lower Thirds - Speakers, Lower Thirds - Camera. Mounted Camera is the Single Camera collection's Camera scene; the P0 to P3 presets and Lower Thirds - Camera use the mounted camera.
+- **Movable Camera** shows the movable camera, steered with the PTZ Controls dock. It has no preset scenes, because the camera points somewhere different each time it's moved.
+- Multiview: Mounted Camera, Movable Camera, Sacrament and the three Lower Thirds.
+- Both cameras' NDI sources have **Timeout: Clear/reset the last received content (3sec)**, so a camera in standby shows black instead of its last picture.
+
+**Setting up the movable camera** (once per computer; a collections update keeps both choices):
+1. Double-click **Movable Camera - NDI** (in the Movable Camera scene) and pick the camera under **Source name**.
+2. In the PTZ Controls dock, select **Movable PTZ Camera**, open its settings (the gear) and type the camera's IP address. Give the camera a fixed address (or a DHCP reservation) if you can; if its address changes, type the new one here.
 
 ## Independence Building (Stake Center)
 
@@ -49,36 +63,16 @@ The preset scenes come as a Left and a Right version ("Left Pulpit - P0", "Right
 - Multiview: Left Pulpit - P0, Right Pulpit - P0 and Sacrament.
 
 **Stake Meeting - Independence Building**
-- Scenes: Left Camera, Right Camera, Left and Right Pulpit - P0, Left and Right Full Room - P3, Sacrament, Blackmagic, Lower Thirds - Lyrics, Lower Thirds - Speakers, Lower Thirds - Camera.
+- Scenes: Left Camera, Right Camera, Left and Right Pulpit - P0, Chorister - P1, Rostrum - P2 and Full Room - P3, Sacrament, Blackmagic, Lower Thirds - Lyrics, Lower Thirds - Speakers, Lower Thirds - Camera.
 - **Blackmagic** shows the House Right - ATEM Mini source full screen with sound from "USB Audio". Use it for whatever the ATEM Mini is switched to, such as the Rostrum HDMI or video from the work room.
 - Multiview: Left Camera, Right Camera, Sacrament, Blackmagic and the three Lower Thirds.
-- This is the "main OBS" that the control laptop watches. 
 
 ## Lower thirds (Stake Meeting collections)
 
-- **Lower Thirds - Lyrics** and **Lower Thirds - Speakers** are for FreeShow lower thirds snet to OBS over NDI. Pick the FreeShow output on each "Freeshow Lower Thirds" source in OBS. The **Lyrics** and **Speaker Names** downstream keyers show them over the program. Speaker Names hides itself after 20 seconds.
-- **Lower Thirds - Camera** puts the camera (Left Camera in Independence) at 25% in the bottom-right corner, shown by the **Video Overlay** keyer.
-- The Lower thirds scenes aren't meant for weekly use, but they're ready in the stake meeting collections if a meeting needs them. NDI feeds from FreeShow only works from a Windows or Mac computer on the same network (or the same Windows computer) if the meeiting is being run from a windows computer. FreeShow isn't installed by the setup scripts. Using these scenes needs the Downstream Keyer dock.
-
-## The control laptop (Stake Meeting - Independence Building - Control)
-
-The control laptop shows both cameras and steers them, without being plugged into them. Use it with a 1920x1080 canvas and Studio Mode.
-
-- **Camera Monitor** is a browser source holding `stake-meeting-independence-control/monitor.html` (embedded in the collection, so there is nothing else to install). It connects to the main OBS over its WebSocket and, about 10 times a second, asks for a 960x540 picture of its **Left Camera** and **Right Camera** scenes (or **Joystick Left** and **Joystick Right** on an older collection). The cameras' video is already decoded on the main OBS, so this is quicker than pulling RTSP from the cameras. It's a stream of still pictures, not full-motion video.
-- Each camera's panel is outlined **green with PREVIEW** when the main OBS has a Left (or Right) scene in Preview, and **red with LIVE** when one is in Program. The scene names are listed under the pictures. The side comes from the word "Left" or "Right" in the scene name, so preset scenes count too. Scenes with neither word (Sacrament, Blackmagic, Lower Thirds) light up neither panel.
-- **Control Left Camera** and **Control Right Camera** (this collection's own two scenes) both show the Camera Monitor. Each has a hidden PTZ control source for its camera (192.168.111.246 for Left, 192.168.111.245 for Right), so the scene you select decides which camera the PTZ dock steers.
-
-**Changing the main OBS's address.** Right-click **Camera Monitor**, choose **Properties**, and edit the **Custom CSS** box:
-
-```css
-:root { --main-obs: "192.168.108.4"; --main-obs-port: "4455"; --main-obs-password: "2ne2-14"; }
-```
-
-Keep the quotes and click **OK**. The monitor reconnects, and the line under the pictures shows the address it's using. Anything left out of the box falls back to these defaults. The password is the default the setup scripts give the main OBS (Ubuntu or Windows). A collections update puts the defaults back, so set the address again afterwards.
-
-The camera addresses are ordinary PTZ device settings and can be changed in OBS. The scene names, picture rate (`FPS`), size and JPEG quality are at the top of the script in `monitor.html`. Changing those means re-embedding the page in the collection.
-
-**Load on the main OBS:** about 20 pictures a second, each about 60 KB (roughly 10 Mbit/s), and about 13 ms of OBS time. Lower `FPS` to 5 if the main OBS drops frames.
+- **Lower Thirds - Lyrics** and **Lower Thirds - Speakers** each hold a full-screen browser source, **Lower Thirds - Lyrics (Browser)** and **Lower Thirds - Speakers (Browser)**, showing the lyrics and speaker pages of obs-station-control on the same computer (`http://127.0.0.1:8080/static/lyrics.html` and `.../speaker.html`). obs-station-control isn't currently installed by the Ubutnu setup script and will need installed manually; until it is installed and running on port 8080 these scenes are blank.
+- The **Lyrics** and **Speakers** downstream keyers show them over the program. Speakers hides itself after 20 seconds.
+- **Lower Thirds - Camera** (Two Cameras and Independence) puts the camera (Mounted Camera; Left Camera in Independence) at 25% in the bottom-right corner, shown by the **Video Overlay** keyer.
+- The Lower thirds scenes aren't meant for weekly use, but they're ready in the stake meeting collectighly 10 Mbit/s), and about 13 ms of OBS time. Lower `FPS` to 5 if the main OBS drops frames.
 
 ## Window layout (`obs-layout.ini`)
 

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Turn on OBS's WebSocket server (port 4455, password required) so it can be controlled remotely, e.g. by the
-  Stake Meeting control laptop. (Windows twin of set-obs-websocket.py.)
+  Turn on OBS's WebSocket server (port 4455, password required) so it can be controlled remotely, e.g. by
+  obs-station-control (https://github.com/smitchell7/obs-station-control/). (Windows twin of set-obs-websocket.py.)
 
 .DESCRIPTION
   The password is -Password, else $env:OBS_WEBSOCKET_PASSWORD; if both are empty the existing password is kept,

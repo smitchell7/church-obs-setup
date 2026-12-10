@@ -120,7 +120,7 @@ changes made by accident, so it **resets everything to the repo** on every run:
 It keeps:
 
 - **The devices picked in OBS**, by source name: the "USB Audio" microphone, the capture devices and the NDI
-  senders (FreeShow and cameras). A new "USB Audio" gets the input the setup script would pick.
+  senders (the cameras). A new "USB Audio" gets the input the setup script would pick.
 - **The collection OBS was using, if you want.** It asks which collection OBS opens on, with the current one marked;
   pressing Enter keeps it (or answer up front with `--default FOLDER` /
   `-Default FOLDER`).
@@ -248,7 +248,7 @@ puts them in standby, and keeps a dock icon showing each camera's power.
   `v4l2loopback-dkms` and loads the module at boot with OBS's own options (`/etc/modprobe.d/obs-virtualcam.conf`,
   `/etc/modules-load.d/obs-virtualcam.conf`), so Start Virtual Camera needs no password.
 - **Remote control:** OBS's WebSocket server is switched on (port 4455, password required), on Ubuntu and
-  Windows; the Stake Meeting control laptop connects to it. The password is `OBS_WEBSOCKET_PASSWORD` in
+  Windows, for remote control such as [obs-station-control](https://github.com/smitchell7/obs-station-control/). The password is `OBS_WEBSOCKET_PASSWORD` in
   `secrets.env` for the autoinstall, or the same variable when running a setup script by hand; if neither is
   set, the setup uses its built-in default. That default is in this public repo, so set your own for anything
   that matters. The update script keeps the password that is there. `tools/set-obs-websocket.py` and
@@ -304,7 +304,7 @@ OBS first. It then:
   as stream", and skips its Auto-Configuration Wizard (`tools\set-obs-video.ps1` sets the video again);
 - installs the OBS window layout (`tools\set-obs-docks.ps1`) and turns Studio Mode off, on every run;
 - turns on OBS's WebSocket server (`tools\set-obs-websocket.ps1`, password from `$env:OBS_WEBSOCKET_PASSWORD`,
-  else the same default as Ubuntu), so a Windows laptop can stand in as the main OBS for the control laptop;
+  else the same default as Ubuntu), so a Windows laptop can be controlled remotely like the Ubuntu ones;
 - adds a firewall rule for NDI, makes the sacrament graphic, and builds the sacrament playlist from
   `audio\sacrament-playlist.txt` (`tools\make-sacrament-playlist.ps1`) in `Documents\sacrament`.
 
@@ -359,7 +359,7 @@ apart from a thin slice at each frequency:
 | Notch6381, Notch13623 | two steady tones at 6381 and 13623 Hz (Q 12), built from `tone_notch_vst.c` |
 
 The tones were measured on the Independence Building microphone (Sound Blaster); check yours with a quiet-room
-recording before keeping a notch. Every collection except the Control one has all four filters on "USB Audio",
+recording before keeping a notch. Every collection has all four filters on "USB Audio",
 and starts "USB Audio" at -8 dB.
 
 - **Don't pick the plug-in from OBS's Filters dialog.** In the OBS Flatpak its plug-in list is empty and OBS saves a

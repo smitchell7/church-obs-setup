@@ -9,7 +9,7 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
 |---|---|
 | [Ubuntu Install README.md](Ubuntu%20Install%20README.md) | Step-by-step: installing and updating a computer running Ubuntu as its operating system |
 | [Windows Install README.md](Windows%20Install%20README.md) |Step-by-step: installing and updating a computer running Windows as its operating system |
-| [obs-configuration/README.md](obs-configuration/README.md) | The scene collections: which building and meeting each is for, the cameras and capture devices, the lower thirds, the control laptop, the OBS window layout |
+| [obs-configuration/README.md](obs-configuration/README.md) | The scene collections: which building and meeting each is for, the cameras and capture devices, the lower thirds, the OBS window layout |
 | [docs/technical-reference.md](docs/technical-reference.md) | What the scripts do in detail, their options, the audio and Zoom routing, the notch filters and the autoinstall: for people maintaining the scripts |
 
 ## Features
@@ -21,10 +21,9 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
   scenes (Stake Meeting) leave it where it is, to steer with the PTZ Controls dock.
 - **Sacrament scene:** a background picture with title text, and a looping playlist of hymn accompaniments,
   with the microphone off.
-- **Stake Meeting extras:** FreeShow lower thirds (lyrics and speaker names) over NDI, a camera picture-in-picture,
-  shown with Downstream Keyer; in Independence, a Blackmagic scene for the ATEM Mini's other inputs.
-- **Control laptop:** a second computer shows both cameras from the main OBS (with LIVE and PREVIEW outlines)
-  and steers them, over OBS's WebSocket.
+- **Stake Meeting extras:** lower thirds (lyrics and speaker names) as browser sources from [obs-station-control](https://github.com/smitchell7/obs-station-control/), a
+  camera picture-in-picture (not in Single Camera), shown with Downstream Keyer; in Independence, a Blackmagic scene
+  for the ATEM Mini's other inputs.
 - **Zoom:** OBS's audio goes to a virtual microphone and its picture to OBS's Virtual Camera.
 - **Clean microphone:** four notch filters (mains hum, a high whine and two steady tones) on the USB microphone.
 - **Ready to use:** a set window layout with the PTZ Controls dock, a multiview per collection, and
@@ -42,11 +41,11 @@ later from OBS's **Scene Collection** menu.
 |---|---|---|
 | Sacrament - Alkire and Quail Building | Alkire and Quail: one PTZ camera, video over NDI | Weekly sacrament meetings: the P0 to P8 preset scenes and Sacrament |
 | Sacrament - Independence Building | Independence: two PTZ cameras, video over USB capture devices from the video rack | Weekly sacrament meetings: Left and Right P0 to P8 and Sacrament |
-| Stake Meeting - Alkire and Quail Building | Alkire and Quail | Stake broadcasts, run on its own: adds a Camera scene and the lower thirds |
-| Stake Meeting - Independence Building | Independence | Stake broadcasts, as the main OBS: Left and Right Camera, Pulpit and Full Room, Sacrament, Blackmagic and the lower thirds Control Laptop highly recomended (see next scene collection) |
-| Stake Meeting - Independence Building - Control | Independence | A second laptop at stake broadcasts: shows both cameras from the main OBS and steers them |
+| Stake Meeting - Alkire and Quail Building - Single Camera | Alkire and Quail | Stake broadcasts, run on its own: adds a Camera scene and the lower thirds |
+| Stake Meeting - Alkire and Quail Building - Two Cameras | Alkire and Quail, plus a movable PTZ camera on a stand (NDI) | Stake broadcasts with a second camera: Mounted Camera and Movable Camera, P0 to P3 only, Sacrament and the lower thirds |
+| Stake Meeting - Independence Building | Independence | Stake broadcasts: Left and Right Camera, Left and Right P0 to P3, Sacrament, Blackmagic and the lower thirds |
 
-For information on what each scene collection has, how to pick the capture devices, and how to set up the control laptop:
+For information on what each scene collection has, and how to pick the capture devices:
 [obs-configuration/README.md](obs-configuration/README.md).
 
 ## Installation
@@ -70,7 +69,7 @@ irm https://raw.githubusercontent.com/smitchell7/church-obs-setup/HEAD/setup-obs
 powershell -ExecutionPolicy Bypass -File .\setup-obs-windows.ps1
 ```
 
-## Resetting the OBS configuration to the defaults
+## Resetting the OBS configuration to the defaults 
 
 If something in OBS was changed by accident (a scene or collection deleted, a dock closed or moved, Studio Mode
 turned on, Zoom hearing nothing), the configuration update script puts it all back to this repo's version. It
@@ -88,6 +87,7 @@ python3 tools/obs-config-update.py
 ```
 
 **Windows**, in a normal PowerShell:
+>on Windows there is not a push button option
 
 ```powershell
 cd c:\church-obs-setup

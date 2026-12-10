@@ -8,7 +8,7 @@
   - Installs every collection in obs-configuration\ (from the branch that is checked out).
   - Each file it replaces is saved next to it as *.bak.
   - Keeps what was already picked in OBS, by source name: the "USB Audio" microphone, capture devices and
-    NDI senders. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
+    NDI senders, and a PTZ camera address left blank in the repo. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
   - Puts back the OBS window layout (obs-configuration\obs-layout.ini) and turns studio mode off, every time
     (tools\set-obs-docks.ps1).
   - Points OBS's audio monitoring at the virtual cable that Zoom listens to (tools\set-obs-monitor.ps1) and
@@ -28,8 +28,8 @@ Write-Host "Scene collections from $configRoot"
 
 # Which collection OBS opens on: the same menu, in the same order, as setup-obs-windows.ps1.
 $found = @(Get-ChildItem $configRoot -Directory | ForEach-Object Name)
-$configs = @(@('sacrament-alkire-and-quail', 'sacrament-independence', 'stake-meeting-alkire-and-quail', 'stake-meeting-independence', 'stake-meeting-independence-control') | Where-Object { $found -contains $_ }) +
-           @($found | Where-Object { @('sacrament-alkire-and-quail', 'sacrament-independence', 'stake-meeting-alkire-and-quail', 'stake-meeting-independence', 'stake-meeting-independence-control') -notcontains $_ })
+$configs = @(@('sacrament-alkire-and-quail', 'sacrament-independence', 'stake-meeting-alkire-and-quail-single-camera', 'stake-meeting-alkire-and-quail-two-cameras', 'stake-meeting-independence') | Where-Object { $found -contains $_ }) +
+           @($found | Where-Object { @('sacrament-alkire-and-quail', 'sacrament-independence', 'stake-meeting-alkire-and-quail-single-camera', 'stake-meeting-alkire-and-quail-two-cameras', 'stake-meeting-independence') -notcontains $_ })
 # Which collection OBS opens on: asked every time, with the one OBS was using marked; Enter keeps it.
 $userIni = Join-Path $env:APPDATA 'obs-studio\user.ini'
 $currentFile = if (Test-Path $userIni) {
@@ -107,7 +107,7 @@ foreach ($f in $configs | ForEach-Object { Get-ChildItem (Join-Path $configRoot 
     $text = $text.Replace('"id": "v4l2_input"', '"id": "dshow_input"').Replace('"versioned_id": "v4l2_input"', '"versioned_id": "dshow_input"')
     $text = [regex]::Replace($text, '@HOME@/\.vst/([^"/]+)\.so', ($vstFwd + '/$1.dll'))
 
-    # Keep what was picked in OBS: the microphone, capture devices and NDI senders, by source name.
+    # Keep what was picked in OBS: the microphone, capture devices, NDI senders and blank PTZ addresses.
     $mic = $deviceId; $kept = @()
     if (Test-Path $dest) {
         $old = [IO.File]::ReadAllText($dest, [Text.Encoding]::UTF8) | ConvertFrom-Json
@@ -123,6 +123,12 @@ foreach ($f in $configs | ForEach-Object { Get-ChildItem (Join-Path $configRoot 
                 $re = "(`"name`": `"$n`",[^{]*?`"settings`": \{[^}]*?)`"ndi_source_name`": `"[^`"]*`""
                 $v = $s.settings.ndi_source_name
                 if ([regex]::IsMatch($text, $re)) { $text = [regex]::Replace($text, $re, { param($m) $m.Groups[1].Value + "`"ndi_source_name`": `"$v`"" }); $kept += $s.name }
+            }
+            # A PTZ camera whose address is blank in the repo (the movable one, no presets) keeps the address typed in OBS.
+            foreach ($flt in @($s.filters | Where-Object { $_.id -like 'ca.secretlab.obs-ptz.*' -and $_.settings.host })) {
+                $re = "(`"uuid`": `"$([regex]::Escape($flt.uuid))`",[^{]*?`"settings`": \{[^{}]*?)`"host`": `"`""
+                $v = $flt.settings.host
+                if ([regex]::IsMatch($text, $re)) { $text = [regex]::Replace($text, $re, { param($m) $m.Groups[1].Value + "`"host`": `"$v`"" }); $kept += $s.name }
             }
         }
         Copy-Item $dest "$dest.$(Get-Date -Format yyyyMMdd-HHmmss).bak"
