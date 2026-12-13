@@ -10,6 +10,7 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
 | [Ubuntu Install README.md](Ubuntu%20Install%20README.md) | Step-by-step: installing and updating a computer running Ubuntu as its operating system |
 | [Windows Install README.md](Windows%20Install%20README.md) |Step-by-step: installing and updating a computer running Windows as its operating system |
 | [obs-configuration/README.md](obs-configuration/README.md) | The scene collections: which building and meeting each is for, the cameras and capture devices, the lower thirds, the OBS window layout |
+| [docs/christmas-devotional-checklist.md](docs/christmas-devotional-checklist.md) | Christmas devotional setup checklist |
 | [docs/technical-reference.md](docs/technical-reference.md) | What the scripts do in detail, their options, the audio and Zoom routing, the notch filters and the autoinstall: for people maintaining the scripts |
 
 ## Features
