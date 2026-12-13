@@ -33,7 +33,15 @@ RATE = 48000.0
 
 # The filters every collection with notches has on "USB Audio", in order (issue #33 added Notch8016 and the
 # QuietExpander; HumComb follows HumNotch for the odd harmonics of a harsh 60 Hz buzz).
-EXPECTED_FILTERS = ["HumNotch", "HumComb", "SquealNotch", "Notch6381", "Notch13623", "Notch8016", "QuietExpander"]
+EXPECTED_FILTERS = [
+    "HumNotch",
+    "HumComb",
+    "SquealNotch",
+    "Notch6381",
+    "Notch13623",
+    "Notch8016",
+    "QuietExpander",
+]
 
 # The plug-ins built from their own source file (not tone_notch_vst.c), by both build scripts.
 OWN_SOURCE = {"HumNotch": "hum_notch_vst.c", "HumComb": "hum_comb_vst.c"}
@@ -41,12 +49,21 @@ OWN_SOURCE = {"HumNotch": "hum_notch_vst.c", "HumComb": "hum_comb_vst.c"}
 
 def linux_builds():
     """{plugin name: {NOTCH_HZ, NOTCH_Q, NOTCH_NAME, NOTCH_ID}} for the tone notches in build.sh."""
-    text = (VST / "build.sh").read_text(encoding="utf-8").replace("\\\r\n", " ").replace("\\\n", " ")
+    text = (
+        (VST / "build.sh")
+        .read_text(encoding="utf-8")
+        .replace("\\\r\n", " ")
+        .replace("\\\n", " ")
+    )
     builds = {}
     for line in text.splitlines():
-        out = re.search(r'-o "\$HOME/\.vst/([^"]+)\.so" "\$HERE/tone_notch_vst\.c"', line)
+        out = re.search(
+            r'-o "\$HOME/\.vst/([^"]+)\.so" "\$HERE/tone_notch_vst\.c"', line
+        )
         if out:
-            builds[out.group(1)] = dict(re.findall(r"-D(NOTCH_\w+)=('[^']*'|\S+)", line))
+            builds[out.group(1)] = dict(
+                re.findall(r"-D(NOTCH_\w+)=('[^']*'|\S+)", line)
+            )
     for d in builds.values():
         d["NOTCH_NAME"] = d["NOTCH_NAME"].strip("'")
     return builds
@@ -56,21 +73,31 @@ def windows_builds():
     """The same, from build-windows.ps1."""
     text = (VST / "build-windows.ps1").read_text(encoding="utf-8")
     builds = {}
-    for name, defines in re.findall(r"^Build '(\w+)' 'tone_notch_vst\.c' @\((.*)\)\s*$", text, re.M):
+    for name, defines in re.findall(
+        r"^Build '(\w+)' 'tone_notch_vst\.c' @\((.*)\)\s*$", text, re.M
+    ):
         builds[name] = dict(d.split("=", 1) for d in re.findall(r"'([^']*)'", defines))
     return builds
 
 
 def c_define(source, name):
     """A number #defined in one of the plug-in sources, e.g. c_define("hum_comb_vst.c", "WIDTH_HZ")."""
-    m = re.search(rf"^#define {name} ([0-9.]+)", (VST / source).read_text(encoding="utf-8"), re.M)
+    m = re.search(
+        rf"^#define {name} ([0-9.]+)", (VST / source).read_text(encoding="utf-8"), re.M
+    )
     return float(m.group(1))
 
 
 def hum_comb_notches():
     """[(frequency, q)] for every notch in hum_comb_vst.c, as its set_rate() works them out."""
-    hum, first, count, width = (c_define("hum_comb_vst.c", n) for n in ("HUM_HZ", "FIRST_HARMONIC", "NOTCHES", "WIDTH_HZ"))
-    return [(hum * (first + 2 * n), hum * (first + 2 * n) / width) for n in range(int(count))]
+    hum, first, count, width = (
+        c_define("hum_comb_vst.c", n)
+        for n in ("HUM_HZ", "FIRST_HARMONIC", "NOTCHES", "WIDTH_HZ")
+    )
+    return [
+        (hum * (first + 2 * n), hum * (first + 2 * n) / width)
+        for n in range(int(count))
+    ]
 
 
 def usb_audio_filters(path):
@@ -86,7 +113,13 @@ def notch_coeffs(hz, q, rate=RATE):
     w = 2 * math.pi * hz / rate
     alpha = math.sin(w) / (2 * q)
     a0 = 1 + alpha
-    return 1 / a0, -2 * math.cos(w) / a0, 1 / a0, -2 * math.cos(w) / a0, (1 - alpha) / a0
+    return (
+        1 / a0,
+        -2 * math.cos(w) / a0,
+        1 / a0,
+        -2 * math.cos(w) / a0,
+        (1 - alpha) / a0,
+    )
 
 
 def chain_gain_db(notches, hz):
@@ -95,7 +128,9 @@ def chain_gain_db(notches, hz):
 
 def gain_db(coeffs, hz, rate=RATE):
     b0, b1, b2, a1, a2 = coeffs
-    z = complex(math.cos(2 * math.pi * hz / rate), -math.sin(2 * math.pi * hz / rate))  # z^-1
+    z = complex(
+        math.cos(2 * math.pi * hz / rate), -math.sin(2 * math.pi * hz / rate)
+    )  # z^-1
     h = (b0 + b1 * z + b2 * z * z) / (1 + a1 * z + a2 * z * z)
     return 20 * math.log10(max(abs(h), 1e-12))
 
@@ -121,7 +156,10 @@ class BuildScripts(unittest.TestCase):
         ids = [b["NOTCH_ID"].lower() for b in linux_builds().values()]
         # HumNotch and HumComb are built from their own sources, each with its own ID.
         for source in OWN_SOURCE.values():
-            own = re.search(r"uniqueID\s*=\s*(0x[0-9a-fA-F]+)", (VST / source).read_text(encoding="utf-8"))
+            own = re.search(
+                r"uniqueID\s*=\s*(0x[0-9a-fA-F]+)",
+                (VST / source).read_text(encoding="utf-8"),
+            )
             ids.append(own.group(1).lower())
         self.assertEqual(len(ids), len(set(ids)), ids)
 
@@ -141,10 +179,20 @@ class Collections(unittest.TestCase):
     def test_every_vst_filter_has_a_windows_dll(self):
         # The DLLs are prebuilt by build-windows.ps1 (needs clang) and committed; without one, that filter
         # silently doesn't load on Windows.
-        missing = sorted({pathlib.PurePosixPath(f["settings"]["plugin_path"]).stem + ".dll"
-                          for path in COLLECTIONS for f in usb_audio_filters(path) if f["id"] == "vst_filter"}
-                         - {p.name for p in (VST / "windows").glob("*.dll")})
-        self.assertEqual(missing, [], "run tools/hum-notch-vst/build-windows.ps1 and commit the new DLLs")
+        missing = sorted(
+            {
+                pathlib.PurePosixPath(f["settings"]["plugin_path"]).stem + ".dll"
+                for path in COLLECTIONS
+                for f in usb_audio_filters(path)
+                if f["id"] == "vst_filter"
+            }
+            - {p.name for p in (VST / "windows").glob("*.dll")}
+        )
+        self.assertEqual(
+            missing,
+            [],
+            "run tools/hum-notch-vst/build-windows.ps1 and commit the new DLLs",
+        )
 
     def test_collections_with_notches_have_the_full_set(self):
         checked = 0
@@ -173,12 +221,16 @@ class Collections(unittest.TestCase):
                     self.assertEqual(f["id"], "expander_filter")
                     # Off by default: turn it on with the eye icon after checking it at a rehearsal.
                     self.assertFalse(f["enabled"])
-                    self.assertEqual(s["ratio"], 2.0)  # gentle: nothing is cut off completely
+                    self.assertEqual(
+                        s["ratio"], 2.0
+                    )  # gentle: nothing is cut off completely
                     # Filters run before the -8 dB fader. The quiet-room noise is about -60 to -52 dB at the
                     # filter and the music about -27 to -17 dB, so the threshold has to sit between them.
                     self.assertGreater(s["threshold"], -52.0)
                     self.assertLess(s["threshold"], -35.0)
-                    self.assertGreaterEqual(s["release_time"], 500)  # slow, so reverb tails aren't chopped
+                    self.assertGreaterEqual(
+                        s["release_time"], 500
+                    )  # slow, so reverb tails aren't chopped
 
 
 class NotchDesign(unittest.TestCase):
@@ -213,7 +265,9 @@ class HumCombDesign(unittest.TestCase):
 
     def test_covers_the_odd_harmonics_above_hum_notch(self):
         # HumNotch has 60, 120, 180 and 240 Hz; HumComb carries on with 300, 420 ... 2340 Hz.
-        self.assertEqual([round(f) for f, _ in hum_comb_notches()], list(range(300, 2341, 120)))
+        self.assertEqual(
+            [round(f) for f, _ in hum_comb_notches()], list(range(300, 2341, 120))
+        )
 
     def test_removes_the_buzz(self):
         notches = hum_comb_notches()
@@ -222,12 +276,21 @@ class HumCombDesign(unittest.TestCase):
                 self.assertLess(chain_gain_db(notches, f), -40.0)
                 # The mains frequency wanders by a few hundredths of a hertz; the notches still bite.
                 for drift in (-0.02, 0.02):
-                    self.assertLess(chain_gain_db(notches, f * (60.0 + drift) / 60.0), -6.0)
+                    self.assertLess(
+                        chain_gain_db(notches, f * (60.0 + drift) / 60.0), -6.0
+                    )
 
     def test_leaves_music_alone(self):
         notches = hum_comb_notches()
         # Halfway between the notches (the even harmonics, 60 Hz from the nearest notch), and away from them.
-        for hz in [120.0 * k for k in range(3, 20)] + [50.0, 100.0, 250.0, 2500.0, 4000.0, 10000.0]:
+        for hz in [120.0 * k for k in range(3, 20)] + [
+            50.0,
+            100.0,
+            250.0,
+            2500.0,
+            4000.0,
+            10000.0,
+        ]:
             with self.subTest(hz=hz):
                 self.assertGreater(chain_gain_db(notches, hz), -0.5)
 
@@ -248,17 +311,40 @@ def find_compiler():
 
 def run_sine(lib, hz, frames=48000):
     """Runs a sine through a VST plug-in library and returns the gain in dB (after the filter settles)."""
-    Dispatcher = ctypes.CFUNCTYPE(ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
-                                  ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_float)
-    Process = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
-                               ctypes.POINTER(ctypes.POINTER(ctypes.c_float)), ctypes.c_int32)
+    Dispatcher = ctypes.CFUNCTYPE(
+        ctypes.c_ssize_t,
+        ctypes.c_void_p,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_ssize_t,
+        ctypes.c_void_p,
+        ctypes.c_float,
+    )
+    Process = ctypes.CFUNCTYPE(
+        None,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
+        ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
+        ctypes.c_int32,
+    )
 
     class AEffect(ctypes.Structure):
-        _fields_ = [("magic", ctypes.c_int32), ("dispatcher", Dispatcher), ("process", ctypes.c_void_p),
-                    ("setParameter", ctypes.c_void_p), ("getParameter", ctypes.c_void_p),
-                    ("ints", ctypes.c_int32 * 5), ("resvd", ctypes.c_ssize_t * 2), ("ints2", ctypes.c_int32 * 3),
-                    ("ioRatio", ctypes.c_float), ("object", ctypes.c_void_p), ("user", ctypes.c_void_p),
-                    ("uniqueID", ctypes.c_int32), ("version", ctypes.c_int32), ("processReplacing", Process)]
+        _fields_ = [
+            ("magic", ctypes.c_int32),
+            ("dispatcher", Dispatcher),
+            ("process", ctypes.c_void_p),
+            ("setParameter", ctypes.c_void_p),
+            ("getParameter", ctypes.c_void_p),
+            ("ints", ctypes.c_int32 * 5),
+            ("resvd", ctypes.c_ssize_t * 2),
+            ("ints2", ctypes.c_int32 * 3),
+            ("ioRatio", ctypes.c_float),
+            ("object", ctypes.c_void_p),
+            ("user", ctypes.c_void_p),
+            ("uniqueID", ctypes.c_int32),
+            ("version", ctypes.c_int32),
+            ("processReplacing", Process),
+        ]
 
     main = lib.VSTPluginMain
     main.restype = ctypes.POINTER(AEffect)
@@ -266,11 +352,19 @@ def run_sine(lib, hz, frames=48000):
     eff = main(None)
     assert eff.contents.magic == 0x56737450
     eff.contents.dispatcher(eff, 10, 0, 0, None, RATE)  # effSetSampleRate
-    buf = [(ctypes.c_float * frames)(*(math.sin(2 * math.pi * hz * i / RATE) for i in range(frames)))
-           for _ in range(2)]
+    buf = [
+        (ctypes.c_float * frames)(
+            *(math.sin(2 * math.pi * hz * i / RATE) for i in range(frames))
+        )
+        for _ in range(2)
+    ]
     out = [(ctypes.c_float * frames)() for _ in range(2)]
-    ins = (ctypes.POINTER(ctypes.c_float) * 2)(*(ctypes.cast(b, ctypes.POINTER(ctypes.c_float)) for b in buf))
-    outs = (ctypes.POINTER(ctypes.c_float) * 2)(*(ctypes.cast(b, ctypes.POINTER(ctypes.c_float)) for b in out))
+    ins = (ctypes.POINTER(ctypes.c_float) * 2)(
+        *(ctypes.cast(b, ctypes.POINTER(ctypes.c_float)) for b in buf)
+    )
+    outs = (ctypes.POINTER(ctypes.c_float) * 2)(
+        *(ctypes.cast(b, ctypes.POINTER(ctypes.c_float)) for b in out)
+    )
     eff.contents.processReplacing(eff, ins, outs, frames)
     eff.contents.dispatcher(eff, 1, 0, 0, None, 0.0)  # effClose
     tail = slice(frames // 2, frames)  # skip the filter settling in
@@ -281,8 +375,10 @@ def run_sine(lib, hz, frames=48000):
 WINDOWS_DLL = VST / "windows" / "Notch8016.dll"
 
 
-@unittest.skipUnless(WINDOWS_DLL.exists() if sys.platform == "win32" else find_compiler(),
-                     "Windows: no Notch8016.dll; elsewhere: no C compiler (gcc, clang or cc) on the PATH")
+@unittest.skipUnless(
+    WINDOWS_DLL.exists() if sys.platform == "win32" else find_compiler(),
+    "Windows: no Notch8016.dll; elsewhere: no C compiler (gcc, clang or cc) on the PATH",
+)
 class RealPlugin(unittest.TestCase):
     """Runs audio through the real Notch8016: on Windows the committed DLL, elsewhere a fresh build of
     tone_notch_vst.c with build.sh's settings."""
@@ -297,8 +393,20 @@ class RealPlugin(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         so = pathlib.Path(cls.tmp.name) / "Notch8016.so"
         defines = [f"-DNOTCH_{k[6:]}={v}" for k, v in b.items()]
-        subprocess.run([find_compiler(), "-O2", "-fPIC", "-shared", *defines, "-o", str(so),
-                        str(VST / "tone_notch_vst.c"), "-lm"], check=True)
+        subprocess.run(
+            [
+                find_compiler(),
+                "-O2",
+                "-fPIC",
+                "-shared",
+                *defines,
+                "-o",
+                str(so),
+                str(VST / "tone_notch_vst.c"),
+                "-lm",
+            ],
+            check=True,
+        )
         cls.lib = ctypes.CDLL(str(so))
 
     @classmethod
@@ -314,12 +422,13 @@ class RealPlugin(unittest.TestCase):
             self.assertGreater(run_sine(self.lib, hz), -1.0, hz)
 
 
-
 HUM_COMB_DLL = VST / "windows" / "HumComb.dll"
 
 
-@unittest.skipUnless(HUM_COMB_DLL.exists() if sys.platform == "win32" else find_compiler(),
-                     "Windows: no HumComb.dll; elsewhere: no C compiler (gcc, clang or cc) on the PATH")
+@unittest.skipUnless(
+    HUM_COMB_DLL.exists() if sys.platform == "win32" else find_compiler(),
+    "Windows: no HumComb.dll; elsewhere: no C compiler (gcc, clang or cc) on the PATH",
+)
 class RealHumComb(unittest.TestCase):
     """Runs audio through the real HumComb: on Windows the committed DLL, elsewhere a fresh build of
     hum_comb_vst.c."""
@@ -332,8 +441,19 @@ class RealHumComb(unittest.TestCase):
             return
         cls.tmp = tempfile.TemporaryDirectory()
         so = pathlib.Path(cls.tmp.name) / "HumComb.so"
-        subprocess.run([find_compiler(), "-O2", "-fPIC", "-shared", "-o", str(so), str(VST / "hum_comb_vst.c"), "-lm"],
-                       check=True)
+        subprocess.run(
+            [
+                find_compiler(),
+                "-O2",
+                "-fPIC",
+                "-shared",
+                "-o",
+                str(so),
+                str(VST / "hum_comb_vst.c"),
+                "-lm",
+            ],
+            check=True,
+        )
         cls.lib = ctypes.CDLL(str(so))
 
     @classmethod
