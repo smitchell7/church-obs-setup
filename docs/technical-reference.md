@@ -355,13 +355,21 @@ apart from a thin slice at each frequency:
 | Filter | Removes |
 |---|---|
 | HumNotch | 60, 120, 180 and 240 Hz mains hum (Q 30) |
+| HumComb | the buzz above the hum: the odd harmonics of 60 Hz from 300 to 2340 Hz (18 notches, each 4 Hz wide), built from `hum_comb_vst.c` |
 | SquealNotch | a steady, drifting whine near 10 kHz (Q 4, about 2.5 kHz wide) |
 | Notch6381, Notch13623 | two steady tones at 6381 and 13623 Hz (Q 12), built from `tone_notch_vst.c` |
 | Notch8016 | the pulsing whine at 8016 Hz (Q 12, about 670 Hz wide), where the SquealNotch whine has drifted to ([#33](https://github.com/smitchell7/church-obs-setup/issues/33)) |
 
 The tones were measured on the Independence Building microphone (Sound Blaster); check yours with a quiet-room
-recording before keeping a notch. Every collection except the Control one has all five notches on "USB Audio",
+recording before keeping a notch. Every collection except the Control one has all six notches on "USB Audio",
 followed by the QuietExpander below, and starts "USB Audio" at -8 dB.
+
+HumComb is for a harsh buzz rather than a smooth hum. On the Alkire and Quail Sound Blaster (December 2026) the
+60 Hz hum came with strong odd harmonics (180, 300, 420 ... Hz) right up to about 2.4 kHz, so HumNotch alone only
+took the buzz from about -30 to -38 dBFS. With HumComb after it, it went down to about -47 to -49 dBFS, close to
+the room itself. Its notches are all 4 Hz wide, so they stay narrow at the top (a Q 30 notch would be 78 Hz wide
+at 2340 Hz) and less than 5% of the range up to 3 kHz loses more than 3 dB. Taking out the audio-line ground
+isolator did not change the buzz there.
 
 - **Don't pick the plug-in from OBS's Filters dialog.** In the OBS Flatpak its plug-in list is empty and OBS saves a
   blank plug-in path. The collections store the path directly (`@HOME@/.vst/NAME.so`, which the Windows scripts
@@ -401,5 +409,6 @@ python3 -m unittest discover tests
 
 `audio/hum-notch.conf` is a PipeWire filter-chain with the same four hum notches on the USB microphone. Run the setup
 script with `NOTCH=1` to install it and point OBS's "USB Audio" source at the virtual microphone `hum_notch` ("USB
-Audio (hum filtered)"), and remove the HumNotch filter from "USB Audio" (that would filter twice). No restart needed
+Audio (hum filtered)"), and remove the HumNotch filter from "USB Audio" (that would filter twice; keep HumComb, which
+the PipeWire filter doesn't cover). No restart needed
 (safe during a stream): run `tools/install-hum-notch.sh [mic-name]` as the normal user to load it now.

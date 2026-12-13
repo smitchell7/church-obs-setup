@@ -19,7 +19,7 @@ The control laptop's collection (**Stake Meeting - Independence Building - Contr
 - **Preset scenes** are named with the camera preset they recall: Pulpit - P0, Chorister - P1, Rostrum - P2, Full Room - P3, Piano - P4, Speaker Close-up - P5, Piano and Pulpit - P6, Organ - P7, Choir - P8. Picking one moves the camera to that preset. The positions themselves are saved in the camera, not in these files. The Two Cameras and Independence stake collections have scenes only for P0 to P3; other positions are set as needed with the PTZ Controls dock, where all nine presets are still listed as a starting point.
 - **Camera** scenes (Stake Meeting only) show the camera without recalling a preset, so it stays where it is and you steer it with the PTZ Controls dock.
 - **Sacrament** plays the sacrament graphic and music, with no microphone. Changing to it switches the Zoom audio from the microphone to the music, and changing back switches it again.
-- **Sound** comes from the "USB Audio" source (the Sound Blaster where there is one) in every scene except Sacrament. It starts at -8 dB with five notch filters (hum, squeal and three tones) and a QuietExpander filter that starts turned off. The cameras' own audio isn't used.
+- **Sound** comes from the "USB Audio" source (the Sound Blaster where there is one) in every scene except Sacrament. It starts at -8 dB with six notch filters (hum, buzz, squeal and three tones) and a QuietExpander filter that starts turned off. The cameras' own audio isn't used.
 
 ## Alkire and Quail Building
 

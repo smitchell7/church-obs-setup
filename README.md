@@ -25,7 +25,7 @@ Setup scripts and OBS configuration for broadcasting church meetings over Zoom o
   camera picture-in-picture (not in Single Camera), shown with Downstream Keyer; in Independence, a Blackmagic scene
   for the ATEM Mini's other inputs.
 - **Zoom:** OBS's audio goes to a virtual microphone and its picture to OBS's Virtual Camera.
-- **Clean microphone:** five notch filters (mains hum, a high whine and three steady tones) on the USB microphone, plus a quiet-moment expander that starts turned off.
+- **Clean microphone:** six notch filters (mains hum, the buzz above it, a high whine and three steady tones) on the USB microphone, plus a quiet-moment expander that starts turned off.
 - **Ready to use:** a set window layout with the PTZ Controls dock, a multiview per collection, and
   1920x1080 video at 30 fps.
 - **Camera Power (Ubuntu):** a dock icon that shows at a glance whether each PTZ camera is on, and opens a small
