@@ -85,9 +85,10 @@ if not args.list and obs_running():
 # Which collection OBS opens on: the same menu, in the same order, as setup-obs-flatpak.sh.
 found = sorted(p.name for p in (REPO / "obs-configuration").iterdir() if p.is_dir())
 names = [
-    n for n in (
+    n
+    for n in (
         "sacrament-alkire-and-quail",
-        "sacrament-independence", 
+        "sacrament-independence",
         "stake-meeting-alkire-and-quail-single-camera",
         "stake-meeting-alkire-and-quail-two-cameras",
         "stake-meeting-independence",
@@ -216,10 +217,19 @@ for config in configs:
                 settings["ndi_source_name"] = before["ndi_source_name"]
                 kept.append(s["name"])
             # A PTZ camera whose address is blank in the repo (the movable one) keeps the address typed in OBS.
-            old_filters = {f.get("name"): f for f in old.get(s["name"], {}).get("filters", [])}
+            old_filters = {
+                f.get("name"): f for f in old.get(s["name"], {}).get("filters", [])
+            }
             for f in s.get("filters", []):
-                fs, prev = f.setdefault("settings", {}), old_filters.get(f.get("name"), {}).get("settings", {})
-                if f.get("id", "").startswith("ca.secretlab.obs-ptz.") and not fs.get("host") and prev.get("host"):
+                fs, prev = (
+                    f.setdefault("settings", {}),
+                    old_filters.get(f.get("name"), {}).get("settings", {}),
+                )
+                if (
+                    f.get("id", "").startswith("ca.secretlab.obs-ptz.")
+                    and not fs.get("host")
+                    and prev.get("host")
+                ):
                     fs["host"] = prev["host"]
                     kept.append(s["name"])
         if dest.exists():

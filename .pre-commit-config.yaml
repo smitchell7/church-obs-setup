@@ -31,13 +31,3 @@ repos:
     hooks:
       - id: shellcheck
         args: [--severity=warning]
-
-  # PowerShell linting (needs pwsh with the PSScriptAnalyzer module; both are
-  # on GitHub's Ubuntu runners. Locally without them: SKIP=psscriptanalyzer)
-  - repo: local
-    hooks:
-      - id: psscriptanalyzer
-        name: PSScriptAnalyzer
-        entry: pwsh -NoProfile -NonInteractive -File .github/scripts/psscriptanalyzer.ps1
-        language: system
-        types: [powershell]

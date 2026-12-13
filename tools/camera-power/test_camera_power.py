@@ -4,17 +4,22 @@ replies instead of real cameras. Needs no camera, network or desktop:
 
   python3 -m unittest discover -s tools/camera-power -v
 """
+
 import importlib.util
 import pathlib
 import socket
 import unittest
 from unittest import mock
 
-_spec = importlib.util.spec_from_file_location("camera_power", pathlib.Path(__file__).with_name("camera-power.py"))
+_spec = importlib.util.spec_from_file_location(
+    "camera_power", pathlib.Path(__file__).with_name("camera-power.py")
+)
 cp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cp)
 
-CAM = dict(host="192.0.2.1", port=5678)  # never contacted: the connection is replaced below
+CAM = dict(
+    host="192.0.2.1", port=5678
+)  # never contacted: the connection is replaced below
 
 
 class FakeSocket:
@@ -55,14 +60,18 @@ class Packets(unittest.TestCase):
     def test_split_and_joined(self):
         # One reply split over two reads, then two replies in one read.
         replies = cp.packets(FakeSocket("9050", "02ff", "9041ff9051ff"), errors=True)
-        self.assertEqual([next(replies).hex() for _ in range(3)], ["905002ff", "9041ff", "9051ff"])
+        self.assertEqual(
+            [next(replies).hex() for _ in range(3)], ["905002ff", "9041ff", "9051ff"]
+        )
 
     def test_error_raises(self):
         with self.assertRaises(cp.ViscaError):
             list(cp.packets(FakeSocket("906002ff")))
 
     def test_error_passed_on(self):
-        self.assertEqual(next(cp.packets(FakeSocket("906041ff"), errors=True)).hex(), "906041ff")
+        self.assertEqual(
+            next(cp.packets(FakeSocket("906041ff"), errors=True)).hex(), "906041ff"
+        )
 
     def test_closed(self):
         with self.assertRaises(ConnectionError):
@@ -137,12 +146,16 @@ class SetPower(unittest.TestCase):
 
 class DesktopEntry(unittest.TestCase):
     def test_plain_path(self):
-        self.assertEqual(cp.exec_arg("/home/b/church-obs-setup/tools/camera-power/camera-power.py"),
-                         '"/home/b/church-obs-setup/tools/camera-power/camera-power.py"')
+        self.assertEqual(
+            cp.exec_arg("/home/b/church-obs-setup/tools/camera-power/camera-power.py"),
+            '"/home/b/church-obs-setup/tools/camera-power/camera-power.py"',
+        )
 
     def test_odd_path(self):
         # The spec's quoting (\" \$ \` \\), then the string escape that doubles backslashes, then %%.
-        self.assertEqual(cp.exec_arg('/h/50%"x$y`z\\w.py'), r'"/h/50%%\\"x\\$y\\`z\\\\w.py"')
+        self.assertEqual(
+            cp.exec_arg('/h/50%"x$y`z\\w.py'), r'"/h/50%%\\"x\\$y\\`z\\\\w.py"'
+        )
 
     def test_entries(self):
         dock = cp.desktop_entry("/i.svg")

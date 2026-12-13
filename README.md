@@ -69,7 +69,7 @@ irm https://raw.githubusercontent.com/smitchell7/church-obs-setup/HEAD/setup-obs
 powershell -ExecutionPolicy Bypass -File .\setup-obs-windows.ps1
 ```
 
-## Resetting the OBS configuration to the defaults 
+## Resetting the OBS configuration to the defaults
 
 If something in OBS was changed by accident (a scene or collection deleted, a dock closed or moved, Studio Mode
 turned on, Zoom hearing nothing), the configuration update script puts it all back to this repo's version. It
