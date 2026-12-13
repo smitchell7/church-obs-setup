@@ -224,6 +224,33 @@
                 },
                 {
                     "prev_ver": 553648129,
+                    "name": "HumComb",
+                    "uuid": "702731ba-46f5-4cf6-834d-5dc13349f53b",
+                    "id": "vst_filter",
+                    "versioned_id": "vst_filter",
+                    "settings": {
+                        "plugin_path": "@HOME@/.vst/HumComb.so"
+                    },
+                    "mixers": 255,
+                    "sync": 0,
+                    "flags": 0,
+                    "volume": 1.0,
+                    "balance": 0.5,
+                    "enabled": true,
+                    "muted": false,
+                    "push-to-mute": false,
+                    "push-to-mute-delay": 0,
+                    "push-to-talk": false,
+                    "push-to-talk-delay": 0,
+                    "hotkeys": {},
+                    "deinterlace_mode": 0,
+                    "deinterlace_field_order": 0,
+                    "monitoring_type": 0,
+                    "monitoring_enabled": false,
+                    "private_settings": {}
+                },
+                {
+                    "prev_ver": 553648129,
                     "name": "SquealNotch",
                     "uuid": "0027dfd7-81c3-48e4-871a-a04da902b0ae",
                     "id": "vst_filter",
