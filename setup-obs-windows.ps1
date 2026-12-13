@@ -525,9 +525,16 @@ if ($Ffmpeg) {
     & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ScriptDir 'tools\make-sacrament-playlist.ps1') `
         -List (Join-Path $ScriptDir 'audio\sacrament-playlist.txt') -Dir $MusicDir -Ffmpeg $Ffmpeg
     if ($LASTEXITCODE -ne 0) { Write-Warning 'Could not build the sacrament playlist; see tools\make-sacrament-playlist.ps1' }
+    # The Prelude scenes' music, from audio\prelude-playlist.txt (nothing is built while the list is empty).
+    & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ScriptDir 'tools\make-sacrament-playlist.ps1') `
+        -List (Join-Path $ScriptDir 'audio\prelude-playlist.txt') -Dir $MusicDir -Out 'prelude-playlist.mp3' -Ffmpeg $Ffmpeg
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'Could not build the prelude playlist; see tools\make-sacrament-playlist.ps1' }
 } else {
     Write-Warning 'No ffmpeg, so the sacrament playlist was not built. Run this again.'
 }
+# The Prelude scenes' building photos (images\). tools\obs-config-update.ps1 copies them too.
+New-Item -ItemType Directory -Force $MusicDir | Out-Null
+Copy-Item (Join-Path $ScriptDir 'images\*.jpg') $MusicDir -Force
 
 if ($CableNeedsReboot) {
     Write-Host '==> Almost done: restart Windows, then run this script again to point OBS at the virtual cable.' -ForegroundColor Yellow

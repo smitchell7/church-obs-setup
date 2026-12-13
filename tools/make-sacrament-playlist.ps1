@@ -7,13 +7,15 @@
   OBS's media source plays a single file, so the hymns in audio\sacrament-playlist.txt are downloaded
   (piano accompaniments from churchofjesuschrist.org) and joined with ffmpeg into DIR\sacrament-playlist.mp3.
   Each hymn is kept in DIR\hymns\. Re-running downloads only what is missing and rebuilds the playlist only
-  when the list or the hymns changed. A hymn that cannot be downloaded is skipped with a warning.
+  when the list or the hymns changed. A hymn that cannot be downloaded is skipped with a warning. A list with no
+  hymns in it builds nothing. The prelude playlist is built the same way: -List audio\prelude-playlist.txt -Out prelude-playlist.mp3.
 
-  powershell -ExecutionPolicy Bypass -File tools\make-sacrament-playlist.ps1 -List audio\sacrament-playlist.txt -Dir <folder> [-Ffmpeg <path>]
+  powershell -ExecutionPolicy Bypass -File tools\make-sacrament-playlist.ps1 -List audio\sacrament-playlist.txt -Dir <folder> [-Out <name>] [-Ffmpeg <path>]
 #>
 param(
     [Parameter(Mandatory = $true)][string]$List,
     [Parameter(Mandatory = $true)][string]$Dir,
+    [string]$Out = 'sacrament-playlist.mp3',
     [string]$Ffmpeg = 'ffmpeg'
 )
 $ErrorActionPreference = 'Stop'
@@ -25,15 +27,16 @@ $Page = 'https://www.churchofjesuschrist.org/media/music/songs/{0}?lang=eng'
 # an MP3; some newer ones (e.g. Bread of Life, Living Water) only as an M4A, which is converted to MP3.
 $AccompRe = '"assetType":"AUDIO_ACCOMPANIMENT","distributionUrl":"([^"]+\.(mp3|m4a))"'
 
-$out = Join-Path $Dir 'sacrament-playlist.mp3'
+$outFile = Join-Path $Dir $Out
 $hymnDir = Join-Path $Dir 'hymns'
-New-Item -ItemType Directory -Force $hymnDir | Out-Null
 
 $slugs = @()
 foreach ($line in [IO.File]::ReadAllLines((Resolve-Path $List))) {
     $s = ($line -split '#', 2)[0].Trim()
     if ($s -and $slugs -notcontains $s) { $slugs += $s }
 }
+if ($slugs.Count -eq 0) { Write-Host "$(Split-Path $List -Leaf) lists no hymns yet; $Out not built"; exit 0 }
+New-Item -ItemType Directory -Force $hymnDir | Out-Null
 
 $files = @()
 foreach ($slug in $slugs) {
@@ -67,7 +70,7 @@ foreach ($slug in $slugs) {
 if ($files.Count -eq 0) { Write-Host 'ERROR: no hymns available, playlist not built' -ForegroundColor Red; exit 1 }
 
 $newest = @((Get-Item $List).LastWriteTimeUtc) + @($files | ForEach-Object LastWriteTimeUtc) | Sort-Object | Select-Object -Last 1
-if ((Test-Path $out) -and (Get-Item $out).Length -gt 0 -and (Get-Item $out).LastWriteTimeUtc -ge $newest) {
+if ((Test-Path $outFile) -and (Get-Item $outFile).Length -gt 0 -and (Get-Item $outFile).LastWriteTimeUtc -ge $newest) {
     Write-Host "playlist is up to date ($($files.Count) hymns)"
     exit 0
 }
@@ -76,13 +79,13 @@ if ((Test-Path $out) -and (Get-Item $out).Length -gt 0 -and (Get-Item $out).Last
 $listing = Join-Path $env:TEMP "sacrament-concat-$PID.txt"
 $lines = $files | ForEach-Object { "file '" + ($_.FullName -replace '\\', '/' -replace "'", "'\''") + "'" }
 [IO.File]::WriteAllLines($listing, [string[]]$lines, (New-Object System.Text.UTF8Encoding $false))
-$part = Join-Path $Dir 'sacrament-playlist.part.mp3'
+$part = Join-Path $Dir ([IO.Path]::ChangeExtension($Out, '.part.mp3'))
 try {
     # Re-encode to one format so hymns recorded differently still join cleanly.
     & $Ffmpeg -y -loglevel error -f concat -safe 0 -i $listing -vn -ac 2 -ar 44100 -c:a libmp3lame -q:a 4 $part
     if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed (exit $LASTEXITCODE)" }
-    Move-Item $part $out -Force
+    Move-Item $part $outFile -Force
 } finally {
     Remove-Item $listing -ErrorAction SilentlyContinue
 }
-Write-Host "built $out from $($files.Count) hymns"
+Write-Host "built $outFile from $($files.Count) hymns"

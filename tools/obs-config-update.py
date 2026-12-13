@@ -9,6 +9,8 @@ Usage (as the person who uses OBS, not with sudo; close OBS first):
     python3 tools/obs-config-update.py [--default FOLDER]   (FOLDER: a collection folder in obs-configuration/, e.g. sacrament-independence)
 
 - Each file it replaces is saved next to it as *.bak.
+- Puts the prelude pictures (images/) in ~/Documents/sacrament and builds the prelude playlist there from
+  audio/prelude-playlist.txt (tools/make-sacrament-playlist.py), as the setup script does.
 - Keeps what was already picked in OBS, by source name: the "USB Audio" microphone, capture devices and
   NDI senders, and a PTZ camera address left blank in the repo. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
 - Builds the notch filter plugins (tools/hum-notch-vst/build.sh) into ~/.vst if any are missing, and sets
@@ -244,6 +246,36 @@ for config in configs:
         print(f"Updated {src.name} ({collection['name']})")
         if kept:
             print(f"    kept from OBS: {', '.join(kept)}")
+
+# The Prelude scenes: a photo of each building, copied when the repo's copy is new or different, and the prelude
+# music, built from audio/prelude-playlist.txt (nothing is built while the list is empty). Not fatal.
+MUSIC_DIR = pathlib.Path.home() / "Documents" / "sacrament"
+MUSIC_DIR.mkdir(parents=True, exist_ok=True)
+for src in sorted((REPO / "images").glob("*.jpg")):
+    dest = MUSIC_DIR / src.name
+    if not dest.exists() or dest.read_bytes() != src.read_bytes():
+        shutil.copy2(src, dest)
+        print(f"Copied {src.name} to {MUSIC_DIR}")
+if (
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(REPO / "tools" / "make-sacrament-playlist.py"),
+            "--list",
+            str(REPO / "audio" / "prelude-playlist.txt"),
+            "--dir",
+            str(MUSIC_DIR),
+            "--out",
+            "prelude-playlist.mp3",
+        ]
+    ).returncode
+    != 0
+):
+    print(
+        "WARNING: could not build the prelude playlist; see tools/make-sacrament-playlist.py",
+        file=sys.stderr,
+    )
 
 # The notch filters on "USB Audio" load VST plugins from ~/.vst. Build any that are missing and point the OBS
 # Flatpak at that folder (VST_PATH), as the setup script does; without either, OBS skips those filters.

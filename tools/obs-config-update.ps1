@@ -7,6 +7,8 @@
 
   - Installs every collection in obs-configuration\ (from the branch that is checked out).
   - Each file it replaces is saved next to it as *.bak.
+  - Puts the prelude pictures (images\) in Documents\sacrament and builds the prelude playlist there from
+    audio\prelude-playlist.txt (tools\make-sacrament-playlist.ps1, with the ffmpeg the setup script installed).
   - Keeps what was already picked in OBS, by source name: the "USB Audio" microphone, capture devices and
     NDI senders, and a PTZ camera address left blank in the repo. A new "USB Audio" gets the input the setup script would pick (Sound Blaster, else USB, ...).
   - Puts back the OBS window layout (obs-configuration\obs-layout.ini) and turns studio mode off, every time
@@ -139,6 +141,23 @@ foreach ($f in $configs | ForEach-Object { Get-ChildItem (Join-Path $configRoot 
     Write-Host "Updated $($f.Name) ($(($text | ConvertFrom-Json).name))"
     if ($kept) { Write-Host "    kept from OBS: $($kept -join ', ')" }
 }
+
+# The Prelude scenes: a photo of each building, copied when the repo's copy is new or different, and the prelude
+# music, built from audio\prelude-playlist.txt (nothing is built while the list is empty). Not fatal.
+$musicDir = $sacramentFwd -replace '/', '\'
+New-Item -ItemType Directory -Force $musicDir | Out-Null
+foreach ($img in Get-ChildItem (Join-Path $Repo 'images') -Filter *.jpg -ErrorAction SilentlyContinue) {
+    $dest = Join-Path $musicDir $img.Name
+    if (-not (Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $img.FullName).Hash) {
+        Copy-Item $img.FullName $dest -Force
+        Write-Host "Copied $($img.Name) to $musicDir"
+    }
+}
+$ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
+if (-not $ffmpeg) { $ffmpeg = @((Join-Path $env:ProgramFiles 'WinGet\Links\ffmpeg.exe'), (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffmpeg.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1 }
+& (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'tools\make-sacrament-playlist.ps1') `
+    -List (Join-Path $Repo 'audio\prelude-playlist.txt') -Dir $musicDir -Out 'prelude-playlist.mp3' -Ffmpeg $(if ($ffmpeg) { $ffmpeg } else { 'ffmpeg' })
+if ($LASTEXITCODE -ne 0) { Write-Warning 'Could not build the prelude playlist; see tools\make-sacrament-playlist.ps1' }
 
 # The window layout and studio mode off, put back every time, as the setup script does.
 & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'tools\set-obs-docks.ps1') -ObsDir $ObsDir

@@ -266,6 +266,11 @@ puts them in standby, and keeps a dock icon showing each camera's power.
   play order) are downloaded as piano accompaniments from churchofjesuschrist.org and joined with ffmpeg into
   `~/Documents/sacrament/sacrament-playlist.mp3`, which the Sacrament scene loops. To change the playlist, edit the
   list and run the setup script again; it downloads only what is new. The music is not stored in this repo.
+- The prelude pictures and music (the Prelude scenes in the Sacrament collections): the building photos in
+  `images/` are copied to `~/Documents/sacrament/`, and the hymns listed in `audio/prelude-playlist.txt` are joined
+  into `~/Documents/sacrament/prelude-playlist.mp3` by the same tool (`--out prelude-playlist.mp3`). While the list
+  has no hymns, no playlist is built and the Prelude scenes are silent. Both the setup script and the OBS
+  Configuration Reset button (`tools/obs-config-update.py`) do this, so editing the list and pressing the button is enough.
 
 ## Windows setup (`setup-obs-windows.ps1`, backup)
 

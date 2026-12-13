@@ -4,10 +4,11 @@
 OBS's media source plays a single file, so the hymns in audio/sacrament-playlist.txt are
 downloaded (piano accompaniments from churchofjesuschrist.org) and joined with ffmpeg.
 
-Usage: make-sacrament-playlist.py --list audio/sacrament-playlist.txt --dir ~/Documents/sacrament
-Writes DIR/sacrament-playlist.mp3 (and keeps each hymn in DIR/hymns/). Re-running only downloads
-what is missing and only rebuilds the playlist when the list or the hymns changed. A hymn that
-cannot be downloaded is skipped with a warning.
+Usage: make-sacrament-playlist.py --list audio/sacrament-playlist.txt --dir ~/Documents/sacrament [--out NAME]
+Writes DIR/sacrament-playlist.mp3, or DIR/NAME (and keeps each hymn in DIR/hymns/). Re-running only
+downloads what is missing and only rebuilds the playlist when the list or the hymns changed. A hymn that
+cannot be downloaded is skipped with a warning. A list with no hymns in it builds nothing.
+The prelude playlist is built the same way: --list audio/prelude-playlist.txt --out prelude-playlist.mp3.
 """
 
 import argparse
@@ -86,14 +87,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", required=True, type=pathlib.Path)
     ap.add_argument("--dir", required=True, type=pathlib.Path)
+    ap.add_argument("--out", default="sacrament-playlist.mp3")
     args = ap.parse_args()
 
-    out = args.dir / "sacrament-playlist.mp3"
+    out = args.dir / args.out
+    slugs = read_list(args.list)
+    if not slugs:
+        print("%s lists no hymns yet; %s not built" % (args.list.name, args.out))
+        return 0
     hymn_dir = args.dir / "hymns"
     hymn_dir.mkdir(parents=True, exist_ok=True)
 
     files = []
-    for slug in read_list(args.list):
+    for slug in slugs:
         dest = hymn_dir / (slug + ".mp3")
         if not dest.exists() or dest.stat().st_size == 0:
             try:

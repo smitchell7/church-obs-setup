@@ -490,7 +490,7 @@ systemctl start church-no-popups.service \
 
 # Sacrament scene music: piano accompaniments of church hymns (free for home and church use),
 # played as a looping playlist. Not stored in the repo. Failure here is not fatal.
-echo "==> [6/6] Installing the sacrament graphic and building the sacrament music playlist"
+echo "==> [6/6] Installing the sacrament graphic and prelude pictures, and building the sacrament and prelude playlists"
 MUSIC_DIR="$TARGET_HOME/Documents/sacrament"
 as_user mkdir -p "$MUSIC_DIR"
 # The painting (The Good Shepherd) is downloaded and the message is drawn on it; neither is kept in the repo.
@@ -504,6 +504,13 @@ fi
 as_user python3 -I "$SCRIPT_DIR/tools/make-sacrament-playlist.py" \
   --list "$SCRIPT_DIR/audio/sacrament-playlist.txt" --dir "$MUSIC_DIR" \
   || echo "WARNING: could not build the sacrament playlist; see tools/make-sacrament-playlist.py" >&2
+# The Prelude scenes: a photo of each building (images/) and the prelude music (audio/prelude-playlist.txt,
+# built the same way; nothing is built while the list is empty). tools/obs-config-update.py does the same.
+as_user cp "$SCRIPT_DIR"/images/*.jpg "$MUSIC_DIR/" \
+  || echo "WARNING: could not copy the prelude pictures from images/" >&2
+as_user python3 -I "$SCRIPT_DIR/tools/make-sacrament-playlist.py" \
+  --list "$SCRIPT_DIR/audio/prelude-playlist.txt" --dir "$MUSIC_DIR" --out prelude-playlist.mp3 \
+  || echo "WARNING: could not build the prelude playlist; see tools/make-sacrament-playlist.py" >&2
 
 # The "OBS Configuration Reset" button (tools/obs-config-reset-button/button.sh): runs as the user, downloads the latest version
 # of their copy of this repository with git and runs tools/obs-config-update.py. It needs a copy the user owns, so

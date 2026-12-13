@@ -1,0 +1,6 @@
+# Prelude music, played in this order and looped while a Prelude scene (or Full Room Prelude) is up.
+# One hymn per line: the last part of its page address on churchofjesuschrist.org, e.g.
+#   https://www.churchofjesuschrist.org/media/music/songs/I-stand-all-amazed  ->  i-stand-all-amazed
+# The piano accompaniment of each hymn is used. The setup script and the OBS Configuration Reset button
+# build ~/Documents/sacrament/prelude-playlist.mp3 from this list.
+# The music is still to be chosen: until a hymn is listed here, no playlist is built and the Prelude scenes are silent.
